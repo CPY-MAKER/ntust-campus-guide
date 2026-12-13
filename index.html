@@ -1,0 +1,974 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10243a">
+  <meta name="description" content="臺科大校園互動導覽：搜尋校園建物與生活設施，查看簡介、營業資訊及導航連結。">
+  <title>臺科校園導覽｜Taiwan Tech Campus Explorer</title>
+  <style>
+    :root {
+      --navy: #11283f;
+      --navy-2: #193c58;
+      --blue: #226b98;
+      --blue-soft: #e5edf2;
+      --silver: #c4ced6;
+      --silver-2: #94a4b1;
+      --ink: #2e3c4a;
+      --muted: #667787;
+      --line: #cbd5dd;
+      --paper: #fbfcfd;
+      --canvas: #e8edf1;
+      --shadow: 0 10px 28px rgba(17, 40, 63, .08);
+      --radius: 8px;
+      --building: #193c58;
+      --food: #226b98;
+      --store: #4d7188;
+      --dorm: #3f7281;
+      --sport: #5a8193;
+      --landmark: #748c9b;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: #e8edf1;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", Arial, sans-serif;
+      min-height: 100vh;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; }
+    .shell { max-width: 1480px; margin: 0 auto; padding: 0 30px 28px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 18px;
+      margin: 0 -30px; padding: 15px 30px; color: #fff; background: var(--navy);
+      border-bottom: 3px solid var(--blue);
+    }
+    .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .brand img {
+      width: 48px; height: 48px; object-fit: contain; border-radius: 50%;
+      background: #fff; box-shadow: none;
+    }
+    .brand-fallback {
+      width: 50px; height: 50px; display: grid; place-items: center; border-radius: 50%;
+      color: var(--navy); background: var(--silver); font-size: 14px; font-weight: 800; letter-spacing: .04em;
+    }
+    .brand-name { color: #fff; font-size: 15px; font-weight: 800; letter-spacing: .025em; }
+    .brand-sub { color: #b8c6d1; font-size: 10px; font-weight: 600; letter-spacing: .045em; margin-top: 3px; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .language {
+      border: 1px solid #60768a; border-radius: 5px; color: #fff;
+      background: #19334c; padding: 10px 34px 10px 14px; outline: none;
+      box-shadow: none;
+    }
+    .top-link {
+      color: #e5edf2; text-decoration: none; font-size: 12px; font-weight: 700;
+      border: 1px solid #60768a; background: transparent;
+      border-radius: 5px; padding: 10px 13px;
+    }
+    .hero { padding: 27px 0 21px; display: flex; justify-content: space-between; gap: 24px; align-items: center; border-bottom: 1px solid var(--silver); }
+    .eyebrow { color: var(--blue); font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+    h1 { margin: 6px 0 6px; color: var(--navy); font-size: clamp(29px, 3.2vw, 42px); letter-spacing: -.035em; line-height: 1.15; }
+    .hero p { color: var(--muted); margin: 0; font-size: 14px; line-height: 1.7; }
+    .hero-stats { display: flex; gap: 0; }
+    .stat {
+      padding: 3px 17px; border: 0; background: transparent;
+      border-radius: 0; min-width: 80px; text-align: left;
+    }
+    .stat + .stat { border-left: 1px solid var(--silver); }
+    .stat strong { display: block; color: var(--navy); font-size: 22px; line-height: 1.1; }
+    .stat span { display: block; color: var(--muted); font-size: 10px; margin-top: 4px; }
+    .controls {
+      display: flex; align-items: center; gap: 9px; margin: 15px 0 13px;
+    }
+    .search-wrap {
+      flex: 1; min-width: 140px; display: flex; align-items: center; gap: 10px;
+      padding: 0 13px; height: 46px; border: 1px solid var(--silver-2); border-radius: 5px;
+      background: var(--paper); box-shadow: none;
+    }
+    .search-wrap:focus-within { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(34,107,152,.13); }
+    .search-wrap svg { flex: none; color: var(--blue); }
+    .search-wrap input { width: 100%; border: 0; outline: 0; color: var(--ink); background: transparent; }
+    .search-wrap input::placeholder { color: #91a0ad; }
+    .control-button {
+      min-height: 46px; border: 1px solid var(--silver-2); border-radius: 5px; padding: 0 15px;
+      color: var(--navy); background: var(--paper); font-weight: 700; box-shadow: none;
+      transition: background-color .15s ease, border-color .15s ease;
+    }
+    .control-button:hover { border-color: var(--navy-2); background: #edf2f5; }
+    .control-button.primary { color: white; border-color: var(--navy); background: var(--navy); }
+    .control-button.primary svg { vertical-align: -3px; margin-right: 7px; }
+    .workspace { display: grid; grid-template-columns: 306px minmax(0, 1fr); gap: 12px; align-items: stretch; }
+    .side-panel, .map-panel {
+      border: 1px solid var(--line); border-radius: 6px; background: var(--paper);
+      box-shadow: none; overflow: hidden;
+    }
+    .side-panel { display: flex; flex-direction: column; min-height: 650px; }
+    .side-heading { padding: 17px 17px 13px; border-bottom: 1px solid var(--line); background: #edf1f4; }
+    .side-heading-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .side-heading h2 { margin: 0; color: var(--navy); font-size: 16px; }
+    .result-count { color: var(--muted); font-size: 11px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 12px; }
+    .filter-chip {
+      border: 1px solid #cbd5dd; border-radius: 4px; padding: 6px 9px; color: #526678;
+      background: #f8fafb; font-size: 11px; font-weight: 650; transition: background-color .15s ease, border-color .15s ease;
+    }
+    .filter-chip:hover { border-color: #9cb2c2; color: var(--navy); }
+    .filter-chip.active { color: white; border-color: var(--navy); background: var(--navy); }
+    .place-list { padding: 0; overflow: auto; max-height: 590px; }
+    .place-row {
+      width: 100%; display: flex; align-items: center; gap: 11px; text-align: left;
+      padding: 10px 12px; border: 0; border-bottom: 1px solid #e5eaee; border-left: 3px solid transparent; border-radius: 0; color: var(--ink);
+      background: transparent; transition: background-color .15s ease, border-color .15s ease;
+    }
+    .place-row:hover { background: #f1f5f7; }
+    .place-row.selected { border-left-color: var(--blue); background: #e9f0f4; }
+    .row-icon {
+      width: 34px; height: 34px; flex: none; display: grid; place-items: center;
+      color: var(--navy); background: var(--blue-soft); border-radius: 4px; font-size: 15px;
+    }
+    .row-text { min-width: 0; flex: 1; }
+    .row-name { display: block; color: var(--navy); font-size: 12px; font-weight: 800; line-height: 1.35; }
+    .row-location { display: block; color: #82909c; font-size: 10px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row-arrow { color: #9aa8b4; font-size: 16px; }
+    .empty-state { padding: 35px 16px; color: var(--muted); text-align: center; font-size: 13px; line-height: 1.7; }
+    .map-panel { min-width: 0; display: flex; flex-direction: column; }
+    .map-heading {
+      display: flex; align-items: center; justify-content: space-between; gap: 15px;
+      padding: 14px 18px; border-bottom: 1px solid var(--line); background: #fbfcfd;
+    }
+    .map-heading h2 { margin: 0; color: var(--navy); font-size: 15px; }
+    .map-heading p { margin: 3px 0 0; color: var(--muted); font-size: 11px; }
+    .map-heading a { color: var(--blue); text-decoration: none; font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .map-heading a:hover { text-decoration: underline; }
+    .map-frame {
+      position: relative; width: 100%; aspect-ratio: 1200 / 760; min-height: 400px; overflow: hidden;
+      background-color: #e7edf1;
+      background-image: linear-gradient(rgba(55,82,103,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(55,82,103,.055) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .map-art { display: block; width: 100%; height: 100%; }
+    .map-art .building rect { fill: #d3dde4; stroke: #7f94a4; stroke-width: 2; }
+    .map-art .building .roof { fill: #f4f7f9; stroke: #9aabb8; stroke-width: 1.5; }
+    .map-art .building text { fill: #284b67; font: 800 19px "Noto Sans TC", Arial, sans-serif; text-anchor: middle; dominant-baseline: middle; letter-spacing: .025em; }
+    .map-art .court rect { fill: #d8e2e6; stroke: #8499a5; stroke-width: 2; }
+    .map-art .court path { fill: none; stroke: #91a5b0; stroke-width: 2; }
+    .map-art .court text { fill: #617985; font: 700 9px "Noto Sans TC", Arial, sans-serif; text-anchor: middle; letter-spacing: .04em; }
+    .map-art .pond path:first-child { fill: #c5dbe5; stroke: #7fa7ba; stroke-width: 2; }
+    .map-art .pond .sculpture { fill: #9aaab5; stroke: #718795; stroke-width: 1.5; }
+    .map-art .pond text { fill: #466b83; font: 700 8px "Noto Sans TC", Arial, sans-serif; text-anchor: middle; letter-spacing: .03em; }
+    .map-art .road-label { fill: #617584; font: 700 10px "Noto Sans TC", Arial, sans-serif; letter-spacing: .08em; }
+    .map-art .north-label { fill: #193c58; font: 800 12px "Noto Sans TC", Arial, sans-serif; }
+    .map-art .map-note { fill: #718392; font: 700 9px "Noto Sans TC", Arial, sans-serif; letter-spacing: .04em; }
+    .map-pin-layer { position: absolute; inset: 0; }
+    .map-pin {
+      position: absolute; display: grid; place-items: center; width: 29px; height: 29px;
+      transform: translate(-50%, -50%); border: 2px solid white; border-radius: 50% 50% 50% 8px;
+      rotate: -45deg; box-shadow: 0 2px 5px rgba(20,44,67,.22); color: #fff; padding: 0;
+      background: var(--blue); z-index: 2; transition: scale .16s, box-shadow .16s, z-index .1s;
+    }
+    .map-pin > span:first-child { rotate: 45deg; font-size: 12px; font-weight: 900; line-height: 1; }
+    .map-pin:hover, .map-pin:focus-visible, .map-pin.selected { z-index: 8; scale: 1.14; box-shadow: 0 0 0 4px rgba(34,107,152,.19), 0 4px 9px rgba(20,44,67,.24); outline: 0; }
+    .map-pin[data-kind="building"] { background: var(--building); }
+    .map-pin[data-kind="food"] { background: var(--food); }
+    .map-pin[data-kind="store"] { background: var(--store); }
+    .map-pin[data-kind="dorm"] { background: var(--dorm); }
+    .map-pin[data-kind="sport"] { background: var(--sport); }
+    .map-pin[data-kind="landmark"] { background: var(--landmark); }
+    .pin-label {
+      position: absolute; left: 21px; top: -7px; white-space: nowrap; padding: 4px 8px;
+      color: var(--navy); border: 1px solid rgba(177,192,203,.95); border-radius: 3px;
+      background: rgba(251,252,253,.97); box-shadow: 0 1px 3px rgba(17,39,60,.08);
+      font-size: 10px; font-weight: 800; opacity: 0; pointer-events: none; transform: translateY(3px);
+      transition: .12s ease;
+    }
+    .map-pin:hover .pin-label, .map-pin:focus-visible .pin-label, .map-pin.selected .pin-label { opacity: 1; transform: translateY(0); }
+    .you-are-here {
+      display: none; position: absolute; z-index: 5; width: 19px; height: 19px; border: 3px solid white;
+      border-radius: 50%; background: #1684d1; box-shadow: 0 0 0 7px rgba(22,132,209,.22), 0 3px 8px rgba(0,0,0,.25);
+      transform: translate(-50%, -50%);
+    }
+    .you-are-here.visible { display: block; }
+    .you-label {
+      position: absolute; left: 17px; top: -12px; color: #0d609c; background: white;
+      border: 1px solid #b8d0df; border-radius: 3px; padding: 4px 7px; white-space: nowrap;
+      font-size: 10px; font-weight: 800;
+    }
+    .map-legend {
+      display: flex; flex-wrap: wrap; gap: 15px; align-items: center; padding: 12px 18px;
+      border-top: 1px solid var(--line); color: var(--muted); font-size: 10px;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--building); }
+    .legend-dot.food { background: var(--food); }
+    .legend-dot.store { background: var(--store); }
+    .legend-dot.dorm { background: var(--dorm); }
+    .legend-dot.sport { background: var(--sport); }
+    .legend-dot.landmark { background: var(--landmark); }
+    .location-status {
+      margin-left: auto; color: #738596; font-size: 10px; min-width: 100px; text-align: right;
+    }
+    .notice {
+      display: flex; align-items: start; gap: 9px; padding: 13px 16px; margin: 16px 0 0;
+      color: #526475; background: #f5f7f9; border: 1px solid var(--line); border-radius: 5px;
+      font-size: 11px; line-height: 1.65;
+    }
+    .notice strong { color: var(--navy); }
+    .notice-icon { flex: none; color: var(--blue); font-size: 14px; }
+    footer { display: flex; justify-content: space-between; gap: 16px; padding: 20px 2px 5px; color: #81909d; font-size: 10px; line-height: 1.7; }
+    footer a { color: #57768e; }
+    .footer-sources { max-width: 900px; }
+    dialog {
+      width: min(680px, calc(100vw - 28px)); max-height: min(88vh, 850px); padding: 0; border: 1px solid #aebbc5;
+      overflow-y: auto; border-radius: 8px; color: var(--ink); background: var(--paper); box-shadow: 0 22px 70px rgba(8,25,41,.34);
+    }
+    dialog::backdrop { background: rgba(7,21,36,.62); }
+    .dialog-close {
+      position: absolute; top: 13px; right: 13px; z-index: 4; display: grid; place-items: center;
+      width: 38px; height: 38px; border: 1px solid rgba(255,255,255,.75); border-radius: 4px;
+      color: var(--navy); background: rgba(255,255,255,.94); font-size: 20px; box-shadow: 0 3px 12px rgba(0,0,0,.13);
+    }
+    .detail-image-wrap { position: relative; height: 260px; overflow: hidden; background: #c4ced6; }
+    .detail-image-wrap img { position: relative; z-index: 1; width: 100%; height: 100%; display: block; object-fit: cover; }
+    .detail-image-wrap img.hidden { display: none; }
+    .hero-illustration {
+      position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden;
+      z-index: 0; background: #c4ced6;
+    }
+    .hero-illustration::before, .hero-illustration::after {
+      content: ""; position: absolute; width: 150%; height: 1px; background: rgba(255,255,255,.55); transform: rotate(-20deg);
+    }
+    .hero-illustration::before { top: 38%; }
+    .hero-illustration::after { top: 67%; }
+    .illustration-mark {
+      position: relative; z-index: 1; width: 90px; height: 90px; display: grid; place-items: center;
+      color: rgba(17,40,63,.82); border: 1px solid rgba(255,255,255,.8); border-radius: 6px;
+      background: rgba(255,255,255,.42); font-size: 40px; box-shadow: none;
+    }
+    .photo-credit {
+      position: absolute; right: 12px; bottom: 10px; z-index: 2; max-width: calc(100% - 24px); padding: 4px 7px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; border-radius: 3px;
+      background: rgba(17,40,63,.88); font-size: 9px; text-decoration: none;
+    }
+    .photo-credit:hover { background: rgba(9,25,41,.9); text-decoration: underline; }
+    .detail-content { padding: 22px 25px 24px; }
+    .detail-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .detail-kind {
+      display: inline-flex; padding: 5px 9px; color: var(--blue); background: #e5edf2; border-radius: 3px;
+      font-size: 10px; font-weight: 800;
+    }
+    .detail-code { color: #718392; font-size: 11px; letter-spacing: .02em; font-weight: 700; }
+    .detail-content h2 { color: var(--navy); font-size: 25px; letter-spacing: -.03em; margin: 0 42px 5px 0; line-height: 1.25; }
+    .detail-subtitle { color: #81909d; margin: 0 0 16px; font-size: 12px; }
+    .detail-description { color: #4d5f6f; font-size: 13px; line-height: 1.85; margin: 0 0 17px; }
+    .detail-note { padding: 11px 12px; margin: 0 0 14px; border: 1px solid #d5dfe6; border-radius: 4px; background: #f1f4f6; }
+    .detail-note .fact-label { margin-bottom: 4px; }
+    .detail-note .fact-value { color: #536777; }
+    .detail-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 0 0 18px; }
+    .fact {
+      padding: 11px 12px; border: 1px solid #dce4e9; border-radius: 5px; background: #f5f7f8;
+    }
+    .fact.full { grid-column: 1 / -1; }
+    .fact-label { display: block; color: #6b7d8b; font-size: 10px; font-weight: 700; letter-spacing: .01em; margin-bottom: 4px; }
+    .fact-value { display: block; color: #35495b; font-size: 11px; line-height: 1.6; }
+    .source-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 4px; }
+    .source-link {
+      display: inline-flex; align-items: center; gap: 5px; text-decoration: none; padding: 7px 10px;
+      color: #294f6c; border: 1px solid #cbd7df; border-radius: 4px; background: #fff;
+      font-size: 10px; font-weight: 700;
+    }
+    .source-link:hover { background: #f1f7fa; border-color: #a9c4d5; }
+    .detail-actions { display: flex; gap: 9px; margin-top: 18px; }
+    .detail-actions a, .detail-actions button {
+      display: inline-flex; justify-content: center; align-items: center; gap: 7px; flex: 1;
+      min-height: 42px; border: 1px solid var(--line); border-radius: 5px; text-decoration: none;
+      color: var(--navy); background: white; font-size: 11px; font-weight: 800;
+    }
+    .detail-actions a.route { color: #fff; background: var(--navy); border-color: var(--navy); }
+    .no-data { color: #8b672f; background: #fff8e9; border-color: #f0dfbb; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    :focus-visible { outline: 3px solid rgba(35,120,173,.4); outline-offset: 2px; }
+    @media (max-width: 980px) {
+      .shell { padding: 0 20px 24px; }
+      .topbar { margin: 0 -20px; padding: 15px 20px; }
+      .workspace { grid-template-columns: 270px minmax(0,1fr); }
+      .map-frame { min-height: 390px; }
+      .hero-stats { gap: 6px; }
+      .stat { min-width: 76px; padding: 9px 10px; }
+    }
+    @media (max-width: 720px) {
+      .shell { padding: 0 12px 20px; }
+      .topbar { margin: 0 -12px; padding: 13px 12px; }
+      .brand img, .brand-fallback { width: 42px; height: 42px; }
+      .brand-name { font-size: 12px; }
+      .brand-sub { font-size: 8px; }
+      .top-link { display: none; }
+      .language { font-size: 12px; padding: 9px 29px 9px 11px; }
+      .hero { padding: 22px 0 16px; align-items: start; flex-direction: column; gap: 14px; }
+      .hero p { font-size: 13px; }
+      .hero-stats { align-self: stretch; }
+      .stat { flex: 1; }
+      .controls { gap: 7px; flex-wrap: wrap; }
+      .search-wrap { flex-basis: 100%; height: 45px; }
+      .control-button { flex: 1; min-height: 43px; padding: 0 9px; font-size: 12px; }
+      .workspace { display: flex; flex-direction: column-reverse; gap: 12px; }
+      .side-panel { min-height: auto; }
+      .place-list { max-height: 310px; }
+      .side-heading { padding: 15px 15px 12px; }
+      .map-heading { padding: 13px 15px; }
+      .map-frame { aspect-ratio: 1 / .82; min-height: 300px; }
+      .map-pin { width: 25px; height: 25px; }
+      .map-pin > span:first-child { font-size: 10px; }
+      .map-pin:hover, .map-pin:focus-visible, .map-pin.selected { scale: 1.08; }
+      .map-legend { padding: 11px 13px; gap: 10px; }
+      .location-status { width: 100%; margin-left: 0; text-align: left; }
+      .pin-label { display: none; }
+      footer { flex-direction: column; padding-top: 15px; }
+      .detail-image-wrap { height: 185px; }
+      .detail-content { padding: 18px 18px 20px; }
+      .detail-content h2 { font-size: 22px; }
+      .detail-facts { grid-template-columns: 1fr; }
+      .fact.full { grid-column: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="https://www.ntust.edu.tw/" target="_blank" rel="noopener" aria-label="Taiwan Tech official website">
+        <img id="schoolLogo" src="https://www.ntust.edu.tw/var/file/0/1000/img/2340/TaiwanTech.png" alt="國立臺灣科技大學校徽">
+        <span class="brand-fallback" id="logoFallback" hidden>臺科</span>
+        <span>
+          <span class="brand-name" data-text="brand">國立臺灣科技大學</span>
+          <span class="brand-sub" data-text="brandSub">公館校區 · 校園導覽</span>
+        </span>
+      </a>
+      <div class="top-actions">
+        <a class="top-link" href="https://www.ntust.edu.tw/p/412-1000-102.php?Lang=zh-tw" target="_blank" rel="noopener" data-text="officialMap">校方原始地圖 ↗</a>
+        <label class="sr-only" for="languageSelect">Language</label>
+        <select id="languageSelect" class="language" aria-label="Select language">
+          <option value="zh">繁體中文</option>
+          <option value="en">English</option>
+          <option value="id">Bahasa Indonesia</option>
+        </select>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <div class="eyebrow" data-text="eyebrow">Campus guide · Gongguan campus</div>
+          <h1 data-text="title">臺科校園導覽</h1>
+          <p data-text="subtitle">搜尋地點、篩選類別，或點選地圖標記查看校園資訊。</p>
+        </div>
+        <div class="hero-stats" aria-label="Map information">
+          <div class="stat"><strong>21</strong><span data-text="statPlaces">校園地點</span></div>
+          <div class="stat"><strong>6</strong><span data-text="statCategories">分類</span></div>
+          <div class="stat"><strong>3</strong><span data-text="statLanguages">語言</span></div>
+        </div>
+      </section>
+
+      <section class="controls" aria-label="Map controls">
+        <label class="search-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <input id="searchInput" type="search" autocomplete="off" data-placeholder="searchPlaceholder" placeholder="搜尋大樓、商店或設施">
+        </label>
+        <button id="locateButton" class="control-button primary" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="7" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <span data-text="locate">顯示目前位置</span>
+        </button>
+        <button id="clearButton" class="control-button" type="button" data-text="clear">清除搜尋</button>
+      </section>
+
+      <section class="workspace">
+        <aside class="side-panel">
+          <div class="side-heading">
+            <div class="side-heading-top">
+              <h2 data-text="listTitle">校園地點</h2>
+              <span class="result-count" id="resultCount">21 個地點</span>
+            </div>
+            <div class="filters" id="filters" role="group" aria-label="Filter by category"></div>
+          </div>
+          <div class="place-list" id="placeList" aria-live="polite"></div>
+        </aside>
+
+        <section class="map-panel" aria-labelledby="mapTitle">
+          <div class="map-heading">
+            <div>
+              <h2 id="mapTitle" data-text="mapTitle">校園配置示意圖</h2>
+              <p data-text="mapCaption">點選地標即可查看介紹、資料來源與導航</p>
+            </div>
+            <a href="https://www.ntust.edu.tw/p/412-1000-102.php?Lang=zh-tw" target="_blank" rel="noopener" data-text="openMap">開啟校方地圖 ↗</a>
+          </div>
+          <div class="map-frame" id="mapFrame">
+            <svg class="map-art" viewBox="0 0 1200 760" preserveAspectRatio="none" role="img" aria-labelledby="svgTitle svgDesc">
+              <title id="svgTitle">臺科大校園配置示意圖</title>
+              <desc id="svgDesc">根據臺科大校方校園配置圖整理的簡化示意圖，非比例尺圖面。</desc>
+              <defs>
+                <linearGradient id="campusFill" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#fbfcfd"/><stop offset="1" stop-color="#f1f5f7"/>
+                </linearGradient>
+                <linearGradient id="buildingTop" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#e7edf1"/><stop offset="1" stop-color="#d2dce4"/>
+                </linearGradient>
+                <filter id="buildingShadow" x="-20%" y="-30%" width="150%" height="170%">
+                  <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#526a7d" flood-opacity=".15"/>
+                </filter>
+              </defs>
+              <rect width="1200" height="760" fill="#edf2f5"/>
+              <rect x="60" y="55" width="1080" height="600" rx="30" fill="url(#campusFill)" stroke="#cbd6de" stroke-width="2"/>
+              <path d="M95 230 C260 205 330 245 430 235 S610 208 720 230 S930 250 1097 215" fill="none" stroke="#e4eaee" stroke-width="20" stroke-linecap="round"/>
+              <path d="M120 415 C270 397 365 420 500 407 S755 384 870 410 S1015 431 1092 404" fill="none" stroke="#e4eaee" stroke-width="19" stroke-linecap="round"/>
+              <path d="M270 95 C250 220 279 300 260 380 S252 510 290 628" fill="none" stroke="#e6ecef" stroke-width="17" stroke-linecap="round"/>
+              <path d="M575 85 C555 197 580 275 565 365 S580 500 570 630" fill="none" stroke="#e6ecef" stroke-width="17" stroke-linecap="round"/>
+              <path d="M900 90 C878 190 890 265 920 350 S920 490 920 625" fill="none" stroke="#e6ecef" stroke-width="17" stroke-linecap="round"/>
+              <path d="M110 300 C175 270 210 272 270 300 M325 305 C390 270 450 270 505 300 M660 300 C730 265 835 268 900 300" fill="none" stroke="#f9fbfc" stroke-width="4"/>
+              <path d="M320 500 C400 470 470 470 545 495 M640 505 C720 470 820 465 885 493" fill="none" stroke="#f9fbfc" stroke-width="4"/>
+              <g fill="#dce9df" opacity=".9">
+                <ellipse cx="485" cy="330" rx="92" ry="55"/><ellipse cx="723" cy="479" rx="96" ry="44"/>
+                <ellipse cx="1010" cy="343" rx="52" ry="50"/><ellipse cx="356" cy="573" rx="45" ry="28"/>
+              </g>
+              <g fill="#86a58f" opacity=".55">
+                <circle cx="433" cy="320" r="11"/><circle cx="476" cy="295" r="9"/><circle cx="524" cy="338" r="10"/>
+                <circle cx="688" cy="476" r="10"/><circle cx="737" cy="459" r="9"/><circle cx="780" cy="485" r="11"/>
+                <circle cx="1001" cy="328" r="10"/><circle cx="1030" cy="357" r="8"/>
+              </g>
+              <g class="building" filter="url(#buildingShadow)">
+                <g><rect x="176" y="123" width="112" height="62" rx="5"/><path d="M176 123l16-12h112l-16 12z" class="roof"/><text x="232" y="157">D1</text></g>
+                <g><rect x="325" y="123" width="112" height="62" rx="5"/><path d="M325 123l16-12h112l-16 12z" class="roof"/><text x="381" y="157">D3</text></g>
+                <g><rect x="468" y="123" width="112" height="62" rx="5"/><path d="M468 123l16-12h112l-16 12z" class="roof"/><text x="524" y="157">D2</text></g>
+                <g><rect x="758" y="134" width="115" height="63" rx="5"/><path d="M758 134l16-12h115l-16 12z" class="roof"/><text x="815" y="169">EE</text></g>
+                <g><rect x="131" y="263" width="110" height="64" rx="5"/><path d="M131 263l15-12h110l-15 12z" class="roof"/><text x="186" y="299">GYM</text></g>
+                <g><rect x="328" y="260" width="112" height="62" rx="5"/><path d="M328 260l15-12h112l-15 12z" class="roof"/><text x="384" y="296">T3</text></g>
+                <g><rect x="616" y="263" width="115" height="64" rx="5"/><path d="M616 263l16-12h115l-16 12z" class="roof"/><text x="673" y="299">MA</text></g>
+                <g><rect x="824" y="270" width="116" height="66" rx="5"/><path d="M824 270l16-12h116l-16 12z" class="roof"/><text x="882" y="307">T2</text></g>
+                <g><rect x="204" y="353" width="122" height="72" rx="5"/><path d="M204 353l15-12h122l-15 12z" class="roof"/><text x="265" y="394">S</text></g>
+                <g><rect x="365" y="365" width="112" height="64" rx="5"/><path d="M365 365l15-12h112l-15 12z" class="roof"/><text x="421" y="401">IA</text></g>
+                <g><rect x="537" y="370" width="105" height="61" rx="5"/><path d="M537 370l15-12h105l-15 12z" class="roof"/><text x="589" y="406">AD</text></g>
+                <g><rect x="772" y="381" width="105" height="62" rx="5"/><path d="M772 381l15-12h105l-15 12z" class="roof"/><text x="824" y="417">E2</text></g>
+                <g><rect x="281" y="473" width="122" height="66" rx="5"/><path d="M281 473l16-12h122l-16 12z" class="roof"/><text x="342" y="511">TR</text></g>
+                <g><rect x="478" y="474" width="113" height="67" rx="5"/><path d="M478 474l16-12h113l-16 12z" class="roof"/><text x="534" y="512">T4</text></g>
+                <g><rect x="633" y="469" width="112" height="66" rx="5"/><path d="M633 469l16-12h112l-16 12z" class="roof"/><text x="689" y="507">RB</text></g>
+                <g><rect x="823" y="474" width="126" height="72" rx="5"/><path d="M823 474l16-12h126l-16 12z" class="roof"/><text x="886" y="515">IB</text></g>
+                <g><rect x="441" y="560" width="131" height="57" rx="5"/><path d="M441 560l15-12h131l-15 12z" class="roof"/><text x="507" y="595">LIB</text></g>
+              </g>
+              <g class="court">
+                <rect x="118" y="476" width="113" height="70" rx="7"/><path d="M174 477v68M119 511h111M142 477v69M207 477v69"/><text x="174" y="570">COURTS</text>
+                <rect x="124" y="354" width="62" height="81" rx="5"/><path d="M155 355v79M125 394h60M132 355v79M178 355v79"/>
+              </g>
+              <g class="pond">
+                <path d="M652 563 C680 545 736 546 764 564 C750 584 672 590 652 563Z"/>
+                <path d="M690 565l14-28 13 28-13 9z" class="sculpture"/>
+                <text x="708" y="608">MAIN GATE · JINGCHENG POND</text>
+              </g>
+              <path d="M60 664h1080v70H60z" fill="#cfd7dd"/>
+              <path d="M60 687h1080" stroke="#f8fafb" stroke-width="3" stroke-dasharray="18 15"/>
+              <text x="600" y="721" text-anchor="middle" class="road-label">KEELUNG ROAD, SEC. 4</text>
+              <g transform="translate(1090 92)">
+                <path d="M0 36V0M0 0l-9 14M0 0l9 14" stroke="#294761" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                <text x="0" y="-8" text-anchor="middle" class="north-label">N</text>
+              </g>
+              <text x="92" y="627" class="map-note">TAIWAN TECH · GONGGUAN CAMPUS</text>
+            </svg>
+            <div class="map-pin-layer" id="pinLayer" aria-label="Clickable campus locations"></div>
+            <div class="you-are-here" id="userMarker"><span class="you-label" data-text="youAreHere">目前位置</span></div>
+          </div>
+          <div class="map-legend">
+            <span class="legend-item"><i class="legend-dot"></i><span data-text="legendBuilding">建築</span></span>
+            <span class="legend-item"><i class="legend-dot food"></i><span data-text="legendFood">餐飲</span></span>
+            <span class="legend-item"><i class="legend-dot store"></i><span data-text="legendStore">商店</span></span>
+            <span class="legend-item"><i class="legend-dot dorm"></i><span data-text="legendDorm">宿舍</span></span>
+            <span class="legend-item"><i class="legend-dot sport"></i><span data-text="legendSport">運動</span></span>
+            <span class="legend-item"><i class="legend-dot landmark"></i><span data-text="legendLandmark">地標</span></span>
+            <span class="location-status" id="locationStatus" aria-live="polite"></span>
+          </div>
+        </section>
+      </section>
+
+      <div class="notice">
+        <span class="notice-icon">ⓘ</span>
+        <span data-text="notice"><strong>資料提醒：</strong>校園圖為依校方配置圖重繪的示意圖，非測量比例圖。商店營業資訊依公開頁面整理；寒暑假、假日及店家異動可能調整，出發前請查看來源公告。定位功能需允許瀏覽器存取位置。</span>
+      </div>
+    </main>
+    <footer>
+      <div class="footer-sources" data-text="footerSources">資料來源：臺科大校園配置圖、校內配置圖文字說明、學務處餐廳介紹、總務處公共藝術與宿舍資料，以及公開商店清單。各地點卡片內附來源連結。</div>
+      <div data-text="footerDate">資料整理：2026.12 · 靜態網頁，無後端</div>
+    </footer>
+  </div>
+
+  <dialog id="detailDialog" aria-labelledby="detailTitle">
+    <button class="dialog-close" id="dialogClose" aria-label="Close">×</button>
+    <div id="detailContent"></div>
+  </dialog>
+
+  <script>
+    const TXT = {
+      zh: {
+        brand: "國立臺灣科技大學", brandSub: "公館校區 · 校園導覽", officialMap: "校方原始地圖 ↗", eyebrow: "公館校區",
+        title: "臺科校園導覽", subtitle: "搜尋地點、篩選類別，或點選地圖標記查看校園資訊。",
+        statPlaces: "校園地點", statCategories: "分類", statLanguages: "語言", searchPlaceholder: "搜尋大樓、商店或設施",
+        locate: "顯示目前位置", locating: "正在取得位置…", clear: "清除搜尋", listTitle: "校園地點",
+        mapTitle: "校園配置示意圖", mapCaption: "點選地標即可查看介紹、資料來源與導航", openMap: "開啟校方地圖 ↗",
+        youAreHere: "目前位置", legendBuilding: "建築", legendFood: "餐飲", legendStore: "商店", legendDorm: "宿舍", legendSport: "運動", legendLandmark: "地標",
+        notice: "<strong>資料提醒：</strong>校園圖為依校方配置圖重繪的示意圖，非測量比例圖。商店營業資訊依公開頁面整理；寒暑假、假日及店家異動可能調整，出發前請查看來源公告。定位功能需允許瀏覽器存取位置。",
+        footerSources: "資料來源：臺科大校園配置圖、校內配置圖文字說明、學務處餐廳介紹、總務處公共藝術與宿舍資料，以及公開商店清單。各地點卡片內附來源連結。",
+        footerDate: "資料整理：2026.12 · 靜態網頁，無後端", resultUnit: "個地點", all: "全部",
+        categories: { building: "建築", food: "餐飲", store: "商店", dorm: "宿舍", sport: "運動", landmark: "地標" },
+        noResults: "找不到符合條件的地點。試試其他關鍵字或分類。",
+        locationIdle: "可使用瀏覽器定位", locationLoading: "正在取得目前位置…",
+        locationSuccess: "已標示目前位置（示意圖約略顯示）", locationOutside: "已取得位置；目前在校園圖範圍外。",
+        locationDenied: "無法取得位置。請允許瀏覽器定位，或檢查裝置設定。", locationUnsupported: "此瀏覽器不支援定位功能。",
+        detailLocation: "位置", detailHours: "營業資訊", detailDetails: "地點簡介", detailNote: "補充說明", detailSource: "公開資料來源",
+        route: "用 Google 地圖導航", close: "關閉", currentSource: "開啟來源 ↗", noHours: "未找到可核實的固定營業時段；請留意店家公告。",
+        eventHours: "公開資料僅提供活動期間時段，不能代表全年營業時間。",
+        mapSchematic: "示意圖 · 非比例尺", office: "學校官方資料", userProvided: "地點名稱由使用者提供"
+      },
+      en: {
+        brand: "National Taiwan University of Science and Technology", brandSub: "Gongguan Campus · Taiwan Tech", officialMap: "Official campus map ↗", eyebrow: "Gongguan Campus",
+        title: "Taiwan Tech Campus Guide", subtitle: "Search, filter by category, or select a map marker for campus information.",
+        statPlaces: "places", statCategories: "categories", statLanguages: "languages", searchPlaceholder: "Search buildings, shops, or facilities",
+        locate: "Show my location", locating: "Locating…", clear: "Clear search", listTitle: "Campus places",
+        mapTitle: "Campus schematic", mapCaption: "Select a place for its introduction, sources, and directions", openMap: "Open official map ↗",
+        youAreHere: "Your location", legendBuilding: "Buildings", legendFood: "Dining", legendStore: "Shops", legendDorm: "Dorms", legendSport: "Sports", legendLandmark: "Landmarks",
+        notice: "<strong>Data note:</strong> This schematic is redrawn from Taiwan Tech’s campus plan and is not to scale. Business hours come from public pages and may change during breaks, holidays, or vendor changes. Check the linked source before visiting. Location access requires browser permission.",
+        footerSources: "Sources include Taiwan Tech’s campus map and building directory, Student Affairs cafeteria information, General Affairs public art and dormitory pages, and published vendor listings. Each place card links to its sources.",
+        footerDate: "Compiled Dec 2026 · Static site, no backend", resultUnit: "places", all: "All",
+        categories: { building: "Buildings", food: "Dining", store: "Shops", dorm: "Dorms", sport: "Sports", landmark: "Landmarks" },
+        noResults: "No matching places. Try another keyword or category.",
+        locationIdle: "Browser location available", locationLoading: "Getting your location…",
+        locationSuccess: "Your location is marked approximately on the schematic.", locationOutside: "Location found; it is outside this campus map.",
+        locationDenied: "Could not get your location. Allow browser access or check device settings.", locationUnsupported: "This browser does not support geolocation.",
+        detailLocation: "Location", detailHours: "Opening information", detailDetails: "About this place", detailNote: "Additional note", detailSource: "Public sources",
+        route: "Get directions in Google Maps", close: "Close", currentSource: "Open source ↗", noHours: "No fixed public hours could be verified. Check the vendor’s announcements.",
+        eventHours: "The public listing only gives hours for the named event; these are not year-round hours.",
+        mapSchematic: "Schematic · not to scale", office: "Official university source", userProvided: "Place name supplied by the user"
+      },
+      id: {
+        brand: "Universitas Sains dan Teknologi Nasional Taiwan", brandSub: "Kampus Gongguan · Taiwan Tech", officialMap: "Peta kampus resmi ↗", eyebrow: "Kampus Gongguan",
+        title: "Panduan Kampus Taiwan Tech", subtitle: "Cari lokasi, saring kategori, atau pilih penanda peta untuk melihat informasi.",
+        statPlaces: "lokasi", statCategories: "kategori", statLanguages: "bahasa", searchPlaceholder: "Cari gedung, toko, atau fasilitas",
+        locate: "Tampilkan lokasi saya", locating: "Mencari lokasi…", clear: "Hapus pencarian", listTitle: "Lokasi kampus",
+        mapTitle: "Skema kampus", mapCaption: "Pilih lokasi untuk melihat pengantar, sumber, dan petunjuk arah", openMap: "Buka peta resmi ↗",
+        youAreHere: "Lokasi Anda", legendBuilding: "Gedung", legendFood: "Makanan", legendStore: "Toko", legendDorm: "Asrama", legendSport: "Olahraga", legendLandmark: "Landmark",
+        notice: "<strong>Catatan data:</strong> Skema ini digambar ulang berdasarkan denah kampus Taiwan Tech dan tidak sesuai skala. Jam operasional berasal dari halaman publik dan dapat berubah saat libur, akhir pekan, atau pergantian penyewa. Periksa sumber tertaut sebelum berkunjung. Fitur lokasi memerlukan izin browser.",
+        footerSources: "Sumber mencakup peta dan daftar gedung Taiwan Tech, informasi kantin dari Student Affairs, halaman seni publik dan asrama dari General Affairs, serta daftar toko yang dipublikasikan. Setiap kartu lokasi memiliki tautan sumber.",
+        footerDate: "Disusun Des 2026 · Situs statis, tanpa backend", resultUnit: "lokasi", all: "Semua",
+        categories: { building: "Gedung", food: "Makanan", store: "Toko", dorm: "Asrama", sport: "Olahraga", landmark: "Landmark" },
+        noResults: "Lokasi tidak ditemukan. Coba kata kunci atau kategori lain.",
+        locationIdle: "Lokasi browser tersedia", locationLoading: "Mendapatkan lokasi…",
+        locationSuccess: "Lokasi Anda ditandai secara perkiraan pada skema.", locationOutside: "Lokasi ditemukan; berada di luar peta kampus ini.",
+        locationDenied: "Lokasi tidak dapat diperoleh. Izinkan akses browser atau periksa setelan perangkat.", locationUnsupported: "Browser ini tidak mendukung geolokasi.",
+        detailLocation: "Lokasi", detailHours: "Informasi jam buka", detailDetails: "Tentang lokasi ini", detailNote: "Catatan tambahan", detailSource: "Sumber publik",
+        route: "Petunjuk arah di Google Maps", close: "Tutup", currentSource: "Buka sumber ↗", noHours: "Jam operasional tetap tidak dapat diverifikasi. Periksa pengumuman toko.",
+        eventHours: "Daftar publik hanya mencantumkan jam selama acara tersebut; jam ini bukan jadwal sepanjang tahun.",
+        mapSchematic: "Skema · tidak sesuai skala", office: "Sumber resmi universitas", userProvided: "Nama lokasi diberikan oleh pengguna"
+      }
+    };
+
+    const SRC = {
+      map: "https://www.ntust.edu.tw/p/412-1000-102.php?Lang=zh-tw",
+      config: "https://www.ntust.edu.tw/p/404-1000-88778.php?Lang=zh-tw",
+      food: "https://student.ntust.edu.tw/p/404-1053-93872.php?Lang=en",
+      vendors: "https://www.secretariat.ntust.edu.tw/var/file/63/1063/img/367/400107869.pdf",
+      publicArt: "https://www.general.ntust.edu.tw/p/412-1054-186.php?Lang=zh-tw",
+      library: "https://library.ntust.edu.tw/p/412-1049-115.php?Lang=en",
+      dorm1: "https://www.general.ntust.edu.tw/p/412-1054-7291.php?Lang=zh-tw",
+      dorms: "https://oia.ntust.edu.tw/p/412-1060-9879.php?Lang=en",
+      dorm3Page: "https://y932004.github.io/dorm3.github.io/dormpage4.html",
+      dorm3OfficialLink: "https://student.ntust.edu.tw/p/404-1053-109728.php?Lang=zh-tw",
+      eatingGuide: "https://rookie.ntust.org/article/eating/",
+      coscup: "https://coscup.org/NTUST-Foodlist/",
+      sports: "https://www.sport.ntust.edu.tw/p/412-1069-8567.php?Lang=zh-tw",
+      managementPhoto: "https://www.ntust.edu.tw/p/404-1000-109243.php?Lang=zh-tw",
+      baoziPhoto: "https://hanhan00.pixnet.net/blog/posts/17346465360",
+      mosPhoto: "https://footinder.com.tw/%E5%8F%B0%E5%8C%97%E5%B8%82%E5%A4%A7%E5%AE%89%E5%8D%80/32299/",
+      t3Photo: "https://guide.104.com.tw/career/school/5021000000/",
+      kirabase: "https://kirabase.com.tw/stores",
+      kirabaseBooking: "https://inline.app/booking/-MeNcbDasiIykiow2Hfb%3Ainline-live-2/-Oc-HApMsQN2WEaU4y40?language=zh-tw",
+      kirabasePhoto: "https://leho.com.tw/archives/203192",
+      commonsPond: "https://commons.wikimedia.org/wiki/File:NTUST_Cannon_pool.jpg",
+      commonsIb: "https://commons.wikimedia.org/wiki/File:NTUST_IB_building.jpg",
+      commonsTr: "https://commons.wikimedia.org/wiki/File:%E6%9B%BE%E6%B3%B0%E6%98%8E_%E5%9C%8B%E7%AB%8B%E8%87%BA%E7%81%A3%E7%A7%91%E6%8A%80%E5%A4%A7%E5%AD%B8_%E7%A0%94%E6%8F%9A%E5%A4%A7%E6%A8%93%E8%88%87%E9%86%AB%E9%99%BD%E5%A4%A7%E6%A8%93.jpg",
+      commonsT2: "https://commons.wikimedia.org/wiki/File:%E6%9B%BE%E6%B3%B0%E6%98%8E_%E5%9C%8B%E7%AB%8B%E8%87%BA%E7%81%A3%E7%A7%91%E6%8A%80%E5%A4%A7%E5%AD%B8_%E7%AC%AC%E4%BA%8C%E6%95%99%E5%AD%B8%E5%A4%A7%E6%A8%93%E4%B8%AD%E5%BA%AD.jpg",
+      commonsT4: "https://commons.wikimedia.org/wiki/File:%E6%9B%BE%E6%B3%B0%E6%98%8E_%E5%9C%8B%E7%AB%8B%E8%87%BA%E7%81%A3%E7%A7%91%E6%8A%80%E5%A4%A7%E5%AD%B8_%E7%AC%AC%E5%9B%9B%E6%95%99%E5%AD%B8%E5%A4%A7%E6%A8%93%E4%B8%AD%E5%BA%AD%E8%88%87%E8%A6%96%E8%81%BD%E9%A4%A8%E4%B8%80%E6%99%AF.jpg",
+      commonsCaf3: "https://commons.wikimedia.org/wiki/File:%E6%9B%BE%E6%B3%B0%E6%98%8E_%E5%8F%B0%E7%A7%91%E5%A4%A7%E7%AC%AC%E4%B8%89%E5%AD%B8%E7%94%9F%E9%A4%90%E5%BB%B3.jpg",
+      commonsBasketball: "https://commons.wikimedia.org/wiki/File:NTUST_basketball_court.jpg"
+    };
+    const IMG = {
+      pond: "https://commons.wikimedia.org/wiki/Special:FilePath/NTUST%20Cannon%20pool.jpg?width=1280",
+      library: "https://library.ntust.edu.tw/var/file/49/1049/img/1295/library.jpg",
+      ib: "https://commons.wikimedia.org/wiki/Special:FilePath/NTUST%20IB%20building.jpg?width=1280",
+      dorm1: "https://www.general.ntust.edu.tw/var/file/54/1054/img/454/S__249937973.jpg",
+      dorm3: "https://y932004.github.io/dorm3.github.io/2.jpg",
+      caf1: "https://student.ntust.edu.tw/var/file/53/1053/img/2605/messageImage_1767322279321.jpg",
+      cafT2: "https://student.ntust.edu.tw/var/file/53/1053/img/2605/S__1835026.jpg",
+      caf3: "https://commons.wikimedia.org/wiki/Special:FilePath/%E6%9B%BE%E6%B3%B0%E6%98%8E%20%E5%8F%B0%E7%A7%91%E5%A4%A7%E7%AC%AC%E4%B8%89%E5%AD%B8%E7%94%9F%E9%A4%90%E5%BB%B3.jpg?width=1280",
+      t2: "https://commons.wikimedia.org/wiki/Special:FilePath/%E6%9B%BE%E6%B3%B0%E6%98%8E%20%E5%9C%8B%E7%AB%8B%E8%87%BA%E7%81%A3%E7%A7%91%E6%8A%80%E5%A4%A7%E5%AD%B8%20%E7%AC%AC%E4%BA%8C%E6%95%99%E5%AD%B8%E5%A4%A7%E6%A8%93%E4%B8%AD%E5%BA%AD.jpg?width=1280",
+      t3: "https://guide.104.com.tw/backend/media/origin/school/549.jpeg",
+      t4: "https://commons.wikimedia.org/wiki/Special:FilePath/%E6%9B%BE%E6%B3%B0%E6%98%8E%20%E5%9C%8B%E7%AB%8B%E8%87%BA%E7%81%A3%E7%A7%91%E6%8A%80%E5%A4%A7%E5%AD%B8%20%E7%AC%AC%E5%9B%9B%E6%95%99%E5%AD%B8%E5%A4%A7%E6%A8%93%E4%B8%AD%E5%BA%AD%E8%88%87%E8%A6%96%E8%81%BD%E9%A4%A8%E4%B8%80%E6%99%AF.jpg?width=1280",
+      stores: "https://lh3.ggpht.com/p/AF1QipO20zgqeNLhSr3asa3IxQrbrltHg_HB54pUDjc-=s1024",
+      baozi: "https://pic.pimg.tw/hanhan00/1731071224-1660897761-g.jpg",
+      management: "https://www.ntust.edu.tw/var/file/0/1000/img/141830761.jpg",
+      tr: "https://commons.wikimedia.org/wiki/Special:FilePath/%E6%9B%BE%E6%B3%B0%E6%98%8E%20%E5%9C%8B%E7%AB%8B%E8%87%BA%E7%81%A3%E7%A7%91%E6%8A%80%E5%A4%A7%E5%AD%B8%20%E7%A0%94%E6%8F%9A%E5%A4%A7%E6%A8%93%E8%88%87%E9%86%AB%E9%99%BD%E5%A4%A7%E6%A8%93.jpg?width=1280",
+      kirabase: "https://image.sunmedia.tw/content/353df824-4d09-4237-a843-d5533b7af1bf-176112467468483351106608700.jpeg",
+      volleyball: "https://sport-r.ntust.edu.tw/var/file/69/1069/img/2645/864726756.jpg",
+      basketball: "https://commons.wikimedia.org/wiki/Special:FilePath/NTUST%20basketball%20court.jpg?width=1280",
+      yiyang: "https://www.audit.gov.tw/var/file/0/1000/pictures/528/m/mczh-tw700x700_large19047_612445845408.jpg",
+      court: "https://commons.wikimedia.org/wiki/Special:FilePath/NTUST%20basketball%20court.jpg?width=1280"
+    };
+    const item = (id, kind, icon, x, y, names, locations, descriptions, notes, extras) =>
+      Object.assign({ id: id, kind: kind, icon: icon, x: x, y: y, name: names, location: locations, description: descriptions, note: notes, sources: [] }, extras || {});
+
+    const places = [
+      item("pond","landmark","✦",708,565,
+        {zh:"大砲池・精誠水池",en:"Jingcheng Pond (Campus Cannon Pond)",id:"Kolam Jingcheng"},
+        {zh:"校門入口景觀池；靠近圖書館與行政大樓",en:"Entrance plaza, beside the library and administration building",id:"Kolam di pintu masuk, dekat perpustakaan dan gedung administrasi"},
+        {zh:"校門口景觀水池以楊英風《精誠》不鏽鋼雕塑為中心。校方資料記載，水池是為了襯托校訓雕塑而設置；「大砲池」依你提供的校園地標名稱標示。",en:"The entrance pond centers on Yuyu Yang’s stainless-steel sculpture Jingcheng. The university says the pond was designed to frame the sculpture, which represents the school motto. “Campus Cannon Pond” follows the name you provided.",id:"Kolam di pintu masuk menampilkan patung baja tahan karat Jingcheng karya Yuyu Yang. Menurut universitas, kolam ini dirancang untuk menonjolkan patung yang mewakili semboyan kampus. Nama “Kolam Meriam Kampus” mengikuti sebutan yang Anda berikan."},
+        {zh:"校方公共藝術頁介紹《精誠》與水池；位置依校園配置圖標示。",en:"The university’s public-art page describes Jingcheng and its pond; location follows the campus plan.",id:"Halaman seni publik universitas menjelaskan patung Jingcheng dan kolamnya; lokasi mengikuti denah kampus."},
+        {image:IMG.pond, imageAlt:{zh:"臺科大校門口精誠水池與雕塑實景",en:"Jingcheng entrance pond and sculpture at Taiwan Tech",id:"Kolam Jingcheng dan patung di pintu masuk Taiwan Tech"}, photoCredit:{zh:"M1472040 · Wikimedia Commons · CC0 1.0",en:"M1472040 · Wikimedia Commons · CC0 1.0",id:"M1472040 · Wikimedia Commons · CC0 1.0"}, photoCreditUrl:SRC.commonsPond, sources:[["水池實景照片與授權（Wikimedia Commons）",SRC.commonsPond],["校方公共藝術介紹",SRC.publicArt],["校園配置圖",SRC.map]]}),
+      item("library","building","L",507,583,
+        {zh:"圖書館",en:"Taiwan Tech Library",id:"Perpustakaan Taiwan Tech"},
+        {zh:"校門內西側；圖書館大樓",en:"Inside the main gate, west side",id:"Di dalam gerbang utama, sisi barat"},
+        {zh:"圖書館支援教學、學習與研究，提供閱覽、館藏查詢、視聽及討論空間等服務。",en:"The library supports teaching, learning, and research, with reading, collection-search, audiovisual, and discussion spaces.",id:"Perpustakaan mendukung pengajaran, pembelajaran, dan penelitian, dengan ruang baca, pencarian koleksi, audiovisual, dan diskusi."},
+        {zh:"館藏與開放時間請查看圖書館網站。",en:"See the library website for collections and opening hours.",id:"Lihat situs perpustakaan untuk koleksi dan jam buka."},
+        {image:IMG.library, imageAlt:{zh:"臺科大圖書館外觀",en:"Taiwan Tech Library exterior",id:"Tampak luar Perpustakaan Taiwan Tech"}, photoCredit:{zh:"臺科大圖書館官方照片",en:"Taiwan Tech Library photo",id:"Foto Perpustakaan Taiwan Tech"}, photoCreditUrl:SRC.library, sources:[["圖書館照片與簡介",SRC.library],["校園配置圖",SRC.map]]}),
+      item("ib","building","IB",884,503,
+        {zh:"國際大樓",en:"International Building",id:"Gedung Internasional"},
+        {zh:"IB；校門內東側",en:"IB; east side after entering the main gate",id:"IB; sisi timur setelah memasuki gerbang utama"},
+        {zh:"校內國際交流與行政服務的重要據點，設有國際事務處、語言中心、推廣教育中心等單位，並提供會議與展覽空間。",en:"A hub for international exchange and university services, housing the Office of International Affairs, Language Center, and Extension Education Center, with meeting and exhibition space.",id:"Pusat pertukaran internasional dan layanan universitas, dengan Office of International Affairs, Language Center, Extension Education Center, serta ruang rapat dan pameran."},
+        {zh:"校方配置資料列有國際事務處、語言中心及推廣教育中心等單位。",en:"The university directory lists the Office of International Affairs, Language Center, and Extension Education Center here.",id:"Direktori universitas mencantumkan Office of International Affairs, Language Center, dan Extension Education Center di gedung ini."},
+        {image:IMG.ib, imageAlt:{zh:"臺科大 IB 國際大樓外觀",en:"Taiwan Tech IB International Building",id:"Gedung Internasional IB Taiwan Tech"}, photoCredit:{zh:"曾泰明 · CC BY-SA 4.0",en:"Taiming2003 · CC BY-SA 4.0",id:"Taiming2003 · CC BY-SA 4.0"}, photoCreditUrl:SRC.commonsIb, sources:[["外觀照片與授權（Wikimedia Commons）",SRC.commonsIb],["校內配置圖說明",SRC.config],["校園配置圖",SRC.map]]}),
+      item("seven","store","7",267,363,
+        {zh:"7-ELEVEN",en:"7-ELEVEN",id:"7-ELEVEN"},
+        {zh:"學生活動中心 1F",en:"Student Center, 1F",id:"Student Center, lantai 1"},
+        {zh:"校園便利商店，提供食品、飲料、取貨與日常用品服務。",en:"Campus convenience store for food, drinks, parcel pickup, and daily essentials.",id:"Toko serba ada di kampus untuk makanan, minuman, pengambilan paket, dan kebutuhan harian."},
+        {zh:"校方餐廳介紹列出每日 07:00–23:00；假期營運可能調整。",en:"The university cafeteria page lists 07:00–23:00 daily; holiday hours may change.",id:"Halaman kantin universitas mencantumkan 07.00–23.00 setiap hari; jam libur dapat berubah."},
+        {hours:{zh:"每日 07:00–23:00（校方公開頁列示；假期可能調整）",en:"Daily, 07:00–23:00 (university listing; may change during breaks)",id:"Setiap hari, 07.00–23.00 (daftar universitas; dapat berubah saat libur)"}, image:IMG.stores, imageAlt:{zh:"臺科大學生活動中心 MOS 漢堡與 7-ELEVEN 相鄰店面",en:"MOS Burger and adjacent 7-ELEVEN at Taiwan Tech",id:"MOS Burger dan 7-ELEVEN yang bersebelahan di Taiwan Tech"}, photoCredit:{zh:"FooTinder 店面照片",en:"FooTinder store photo",id:"Foto toko FooTinder"}, photoCreditUrl:SRC.mosPhoto, sources:[["臺科大摩斯與 7-ELEVEN 店面照片",SRC.mosPhoto],["學務處餐廳介紹",SRC.food],["校園生活地點參考",SRC.eatingGuide]]}),
+      item("baozi","food","包",241,401,
+        {zh:"包子商行",en:"Baozi Steamed Buns",id:"Baozi · Roti kukus"},
+        {zh:"學生活動中心第一學生餐廳",en:"Student Center, First Student Cafeteria",id:"Student Center, Kantin Mahasiswa Pertama"},
+        {zh:"校園餐飲攤商，販售包子、饅頭、花捲及飲品。品項與價格依店家現場菜單為準。",en:"A campus food vendor selling steamed buns, rolls, and drinks. Menu and prices are subject to the vendor’s current listing.",id:"Penjual makanan kampus yang menyediakan baozi, roti kukus, dan minuman. Menu dan harga mengikuti daftar terbaru dari toko."},
+        {zh:"公開的 2026 COSCUP 校園餐飲指南列出活動週末 08:00–20:00；這不是全年時段。",en:"The public 2026 COSCUP dining guide lists 08:00–20:00 on event weekends; this is not a year-round schedule.",id:"Panduan makanan COSCUP 2026 mencantumkan 08.00–20.00 pada akhir pekan acara; ini bukan jadwal sepanjang tahun."},
+        {hours:{zh:"活動期間週六、週日 08:00–20:00（2026 COSCUP 指南；非全年時段）",en:"Event weekends, Sat–Sun 08:00–20:00 (2026 COSCUP guide; not year-round)",id:"Akhir pekan acara, Sab–Min 08.00–20.00 (panduan COSCUP 2026; bukan sepanjang tahun)"}, hoursType:"event", image:IMG.baozi, imageAlt:{zh:"臺科大學生活動中心包子商行店面實景",en:"Baozi shop at Taiwan Tech Student Center",id:"Toko baozi di Student Center Taiwan Tech"}, photoCredit:{zh:"Han · 2024 公開食記照片",en:"Han · 2024 public blog photo",id:"Han · foto blog publik 2024"}, photoCreditUrl:SRC.baoziPhoto, sources:[["包子商行店面照片與食記",SRC.baoziPhoto],["2026 臺科餐飲指南",SRC.coscup],["學務處餐廳資訊",SRC.food]]}),
+      item("family","store","F",879,340,
+        {zh:"全家便利商店",en:"FamilyMart",id:"FamilyMart"},
+        {zh:"第二教學大樓（T2）B1／第三學生餐廳區",en:"Second Teaching Building (T2), B1 / former Cafeteria III area",id:"Gedung Pengajaran Kedua (T2), B1 / area Kantin III"},
+        {zh:"校園便利商店，位於 T2 地下餐廳區。",en:"Campus convenience store in the T2 basement dining area.",id:"Toko serba ada di area kantin bawah tanah gedung T2."},
+        {zh:"校方清單列 24 小時營業；寒暑假與特殊期間請以店家公告為準。",en:"The university vendor list says 24 hours; check store notices during breaks and special periods.",id:"Daftar toko universitas mencantumkan buka 24 jam; periksa pengumuman saat libur atau periode khusus."},
+        {hours:{zh:"24 小時（校方商店清單列示；假期可能調整）",en:"24 hours (university vendor listing; may change during breaks)",id:"24 jam (daftar toko universitas; dapat berubah saat libur)"}, image:IMG.cafT2, imageAlt:{zh:"T2 地下餐廳區入口位置照，非全家門市照",en:"T2 basement dining-area entrance, not a FamilyMart storefront photo",id:"Pintu area makan bawah tanah T2, bukan foto toko FamilyMart"}, photoCredit:{zh:"臺科大學務處餐廳照片",en:"Taiwan Tech Student Affairs photo",id:"Foto Student Affairs Taiwan Tech"}, photoCreditUrl:SRC.food, sources:[["T2 餐廳位置照片（學務處）",SRC.food],["校方商店清單（2024）",SRC.vendors],["校園餐飲位置參考",SRC.eatingGuide]]}),
+      item("management","building","MA",675,302,
+        {zh:"管理大樓",en:"Management Building",id:"Gedung Manajemen"},
+        {zh:"MA；管理學院",en:"MA; College of Management",id:"MA; College of Management"},
+        {zh:"管理學院主要教學與研究據點，校方配置資料列有工業管理、企業管理、資訊管理及管理研究所等單位。",en:"The College of Management’s main teaching and research site. The university directory lists Industrial Management, Business Administration, Information Management, and the Graduate School of Management here.",id:"Pusat utama pengajaran dan penelitian College of Management. Direktori universitas mencantumkan Industrial Management, Business Administration, Information Management, dan Graduate School of Management."},
+        {zh:"系所分布依校方校內配置圖文字說明。",en:"Department information follows the university’s campus building directory.",id:"Informasi departemen mengikuti direktori gedung kampus universitas."},
+        {image:IMG.management, imageAlt:{zh:"臺科大管理大樓一樓大廳綠建築改善實景",en:"Green-building renovation inside Taiwan Tech Management Building",id:"Bagian dalam Gedung Manajemen Taiwan Tech setelah renovasi hijau"}, photoCredit:{zh:"臺科大官方管理大樓工程照片",en:"Taiwan Tech official project photo",id:"Foto proyek resmi Taiwan Tech"}, photoCreditUrl:SRC.managementPhoto, sources:[["管理大樓工程照片與說明",SRC.managementPhoto],["校內配置圖說明",SRC.config],["校園配置圖",SRC.map],["管理學院網站","https://www.management.ntust.edu.tw/"]]}),
+      item("tr","building","TR",342,501,
+        {zh:"研揚大樓",en:"TR Building (AAEON Building)",id:"Gedung TR (Gedung AAEON)"},
+        {zh:"TR；應用科技學院與研究單位",en:"TR; College of Applied Sciences and research units",id:"TR; College of Applied Sciences dan unit penelitian"},
+        {zh:"研揚大樓匯集應用科技學院及多個研究所、研究中心，包含應用科技、醫學工程、科技管理與專利等領域。",en:"The building houses the College of Applied Sciences and research units in applied science, biomedical engineering, technology management, and intellectual property.",id:"Gedung ini menampung College of Applied Sciences dan unit penelitian di bidang sains terapan, teknik biomedis, manajemen teknologi, dan kekayaan intelektual."},
+        {zh:"系所與樓層以校方配置圖及各單位公告為準。",en:"Check the university directory and department pages for current room assignments.",id:"Periksa direktori universitas dan halaman departemen untuk penempatan ruangan terbaru."},
+        {image:IMG.tr, imageAlt:{zh:"臺科大研揚大樓與醫揚大樓外觀",en:"Taiwan Tech TR and Yiyang buildings",id:"Gedung TR dan Yiyang Taiwan Tech"}, photoCredit:{zh:"曾泰明 · CC BY-SA 4.0",en:"Taiming2003 · CC BY-SA 4.0",id:"Taiming2003 · CC BY-SA 4.0"}, photoCreditUrl:SRC.commonsTr, sources:[["研揚與醫揚大樓照片及授權（Wikimedia Commons）",SRC.commonsTr],["校內配置圖說明",SRC.config],["校園配置圖",SRC.map],["研揚大樓相關單位","https://www.as.ntust.edu.tw/"]]}),
+      item("caf1","food","I",282,414,
+        {zh:"第一學生餐廳",en:"First Student Cafeteria",id:"Kantin Mahasiswa Pertama"},
+        {zh:"學生活動中心 B1",en:"Student Center, B1",id:"Student Center, lantai B1"},
+        {zh:"校園主要用餐區之一，提供早餐、自助餐、麵食、飲料與多元攤商。各櫃位營業時間可能不同。",en:"One of the campus dining hubs, with breakfast, buffet meals, noodles, drinks, and multiple vendors. Individual stalls may keep different hours.",id:"Salah satu pusat makan kampus, dengan sarapan, prasmanan, mi, minuman, dan berbagai penjual. Jam tiap gerai dapat berbeda."},
+        {zh:"學務處公開頁列示：週一至週五 05:30–20:00、週六 06:00–20:00、週日 10:00–20:00；寒暑假及個別攤位另有調整。",en:"Student Affairs lists Mon–Fri 05:30–20:00, Sat 06:00–20:00, and Sun 10:00–20:00; breaks and individual vendors may differ.",id:"Student Affairs mencantumkan Sen–Jum 05.30–20.00, Sab 06.00–20.00, Min 10.00–20.00; jam libur dan tiap gerai dapat berbeda."},
+        {hours:{zh:"學務處公開頁列示：平日 05:30–20:00、週六 06:00–20:00、週日 10:00–20:00；部分攤商與寒暑假時段不同。",en:"University listing: weekdays 05:30–20:00, Sat 06:00–20:00, Sun 10:00–20:00; some stalls and breaks differ.",id:"Daftar universitas: hari kerja 05.30–20.00, Sab 06.00–20.00, Min 10.00–20.00; beberapa gerai dan jam libur berbeda."}, image:IMG.caf1, imageAlt:{zh:"臺科大學生活動中心第一學生餐廳實景",en:"First Student Cafeteria at Taiwan Tech Student Center",id:"Kantin Mahasiswa Pertama di Student Center Taiwan Tech"}, photoCredit:{zh:"臺科大學務處餐廳照片",en:"Taiwan Tech Student Affairs photo",id:"Foto kantin Student Affairs Taiwan Tech"}, photoCreditUrl:SRC.food, sources:[["學務處餐廳照片與時段",SRC.food],["2026 臺科餐飲指南",SRC.coscup],["校園餐飲位置參考",SRC.eatingGuide]]}),
+      item("t3","building","T3",384,294,
+        {zh:"第三教學大樓",en:"Third Teaching Building",id:"Gedung Pengajaran Ketiga"},
+        {zh:"T3；校園教學區",en:"T3; academic area",id:"T3; area akademik"},
+        {zh:"教學大樓之一。校方配置說明另列總務處保管組與檔案室設於此；實際課程與教室請依課表及系所公告。",en:"One of the campus teaching buildings. The university directory also places the Property Management Section and Archives here; check your timetable for classroom assignments.",id:"Salah satu gedung pengajaran kampus. Direktori universitas juga menempatkan Property Management Section dan Arsip di sini; periksa jadwal untuk ruang kelas."},
+        {zh:"單位資訊依校方校內配置圖說明。",en:"Unit information follows the university’s campus directory.",id:"Informasi unit mengikuti direktori kampus universitas."},
+        {image:IMG.t3, imageAlt:{zh:"臺科大 T3 第三教學大樓外觀與樓名標示",en:"Taiwan Tech Third Teaching Building exterior and T3 sign",id:"Tampak luar dan tanda T3 Gedung Pengajaran Ketiga Taiwan Tech"}, photoCredit:{zh:"104 升學就業地圖照片",en:"104 Career Guide photo",id:"Foto 104 Career Guide"}, photoCreditUrl:SRC.t3Photo, sources:[["T3 外觀照片（104 升學就業地圖）",SRC.t3Photo],["校內配置圖說明",SRC.config],["校園配置圖",SRC.map]]}),
+      item("t4","building","T4",535,503,
+        {zh:"第四教學大樓",en:"Fourth Teaching Building",id:"Gedung Pengajaran Keempat"},
+        {zh:"T4；人文社會與共同課程教學區",en:"T4; Liberal Arts, Social Sciences, and general education",id:"T4; Liberal Arts, Social Sciences, dan pendidikan umum"},
+        {zh:"校方配置資料列有應用外語、人文與通識學科、數位學習與教育研究所、師資培育中心及資訊工程系等單位。",en:"The university directory lists Applied Foreign Languages, Humanities and General Education, Digital Learning and Education, Teacher Education, and Computer Science and Information Engineering here.",id:"Direktori universitas mencantumkan Applied Foreign Languages, Humanities dan General Education, Digital Learning and Education, Teacher Education, serta Computer Science and Information Engineering."},
+        {zh:"系所與教室配置可能調整，請以校方最新資訊為準。",en:"Department and classroom assignments may change; check current university information.",id:"Penempatan departemen dan ruang kelas dapat berubah; periksa informasi universitas terbaru."},
+        {image:IMG.t4, imageAlt:{zh:"臺科大第四教學大樓中庭與視聽館一景",en:"Taiwan Tech T4 atrium and Audio-Visual Center",id:"Atrium T4 dan Audio-Visual Center Taiwan Tech"}, photoCredit:{zh:"曾泰明 · CC BY-SA 4.0",en:"Taiming2003 · CC BY-SA 4.0",id:"Taiming2003 · CC BY-SA 4.0"}, photoCreditUrl:SRC.commonsT4, sources:[["T4 實景照片與授權（Wikimedia Commons）",SRC.commonsT4],["校內配置圖說明",SRC.config],["校園配置圖",SRC.map]]}),
+      item("t2","building","T2",882,309,
+        {zh:"第二教學大樓",en:"Second Teaching Building",id:"Gedung Pengajaran Kedua"},
+        {zh:"T2；地下樓層設有餐飲區",en:"T2; dining facilities in the basement",id:"T2; fasilitas makan di lantai bawah tanah"},
+        {zh:"教學大樓與校園餐飲據點。校園公開資料把原第三餐廳列為第二教學大樓餐廳；教室與課程資訊請依課表確認。",en:"A teaching building and campus dining location. Public campus information identifies the former Cafeteria III as the Second Teaching Building restaurant; check your timetable for classes.",id:"Gedung pengajaran dan lokasi makan kampus. Informasi publik menyebut bekas Kantin III sebagai restoran Gedung Pengajaran Kedua; periksa jadwal untuk kelas."},
+        {zh:"校方配置圖列有第二教學大樓餐廳；第三餐廳名稱在不同公開資料中仍可見。",en:"The campus plan lists the Second Teaching Building restaurant; some public pages still use the Cafeteria III name.",id:"Denah kampus mencantumkan restoran Gedung Pengajaran Kedua; beberapa halaman publik masih memakai nama Kantin III."},
+        {image:IMG.t2, imageAlt:{zh:"臺科大第二教學大樓中庭實景",en:"Taiwan Tech Second Teaching Building atrium",id:"Atrium Gedung Pengajaran Kedua Taiwan Tech"}, photoCredit:{zh:"曾泰明 · CC BY 4.0",en:"Taiming2003 · CC BY 4.0",id:"Taiming2003 · CC BY 4.0"}, photoCreditUrl:SRC.commonsT2, sources:[["T2 中庭實景照片與授權（Wikimedia Commons）",SRC.commonsT2],["校方校園配置圖",SRC.map],["學務處餐廳介紹",SRC.food],["總務處餐飲資訊", "https://www.general.ntust.edu.tw/p/412-1054-196.php?Lang=zh-tw"]]}),
+      item("kirabase","food","K",303,401,
+        {zh:"KIRABASE 台科店",en:"KIRABASE Taiwan Tech",id:"KIRABASE Taiwan Tech"},
+        {zh:"第二學生生活活動中心 1F；7-ELEVEN、MOS 旁",en:"Second Student Activity Center, 1F; beside 7-ELEVEN and MOS Burger",id:"Student Activity Center Kedua, lantai 1; di sebelah 7-ELEVEN dan MOS Burger"},
+        {zh:"校園動漫與偶像主題餐飲、展演據點，舉辦現場演出、粉絲活動與主題合作。店家公開資料列址為第二學生生活活動中心；不是 T2 第二教學大樓。",en:"An ACG and idol-themed dining and live-event venue with performances, fan events, and collaborations. The operator lists it in the Second Student Activity Center, not T2 (Second Teaching Building).",id:"Tempat makan bertema ACG/idol dan pertunjukan langsung, dengan acara penggemar dan kolaborasi tema. Pengelola mencantumkan lokasinya di Student Activity Center Kedua, bukan Gedung Pengajaran T2."},
+        {zh:"店家官方據點頁列於第二學生生活活動中心，鄰近 7-ELEVEN 與 MOS；演出及主題檔期請查看店家公告。",en:"The official venue page places it in the Second Student Activity Center, beside 7-ELEVEN and MOS. Check the operator’s announcements for performances and themed events.",id:"Halaman resmi menempatkannya di Student Activity Center Kedua, di sebelah 7-ELEVEN dan MOS. Periksa pengumuman pengelola untuk pertunjukan dan acara tema."},
+        {hours:{zh:"店家線上預約頁目前列每日 10:00–21:30；活動場次與檔期以店家最新公告為準。",en:"The booking page currently lists daily hours of 10:00–21:30; check the operator’s latest notices for event schedules.",id:"Halaman reservasi saat ini mencantumkan jam harian 10.00–21.30; periksa pengumuman terbaru untuk jadwal acara."}, image:IMG.kirabase, imageAlt:{zh:"KIRABASE 台科店主題活動期間的店內櫃台實景",en:"KIRABASE Taiwan Tech counter during a themed event",id:"Konter KIRABASE Taiwan Tech saat acara tema"}, photoCredit:{zh:"樂聯網 · KIRABASE 台科店活動實景",en:"Leho · KIRABASE Taiwan Tech event photo",id:"Leho · foto acara KIRABASE Taiwan Tech"}, photoCreditUrl:SRC.kirabasePhoto, keywords:{zh:"女僕咖啡廳 女僕咖啡",en:"maid cafe maid café",id:"kafe maid"}, sources:[["KIRABASE 台科店官方據點",SRC.kirabase],["店家線上預約與營業資訊",SRC.kirabaseBooking],["台科店主題活動照片",SRC.kirabasePhoto],["校園配置圖",SRC.map]]}),
+      item("caf3","food","III",842,353,
+        {zh:"第三學生餐廳",en:"Cafeteria III",id:"Kantin Mahasiswa III"},
+        {zh:"第二教學大樓 B1；校方資料亦稱第二教學大樓餐廳",en:"Second Teaching Building, B1; also listed as the Second Teaching Building restaurant",id:"Gedung Pengajaran Kedua, B1; juga disebut restoran Gedung Pengajaran Kedua"},
+        {zh:"校園用餐區，提供多種餐食。近年校方資料亦使用「第二教學大樓餐廳」名稱，因此卡片保留兩種稱呼供查找。",en:"Campus dining area with multiple food options. Recent university information also uses “Second Teaching Building restaurant,” so both names are shown for clarity.",id:"Area makan kampus dengan beragam pilihan makanan. Informasi universitas terbaru juga memakai nama “Restoran Gedung Pengajaran Kedua”, jadi kedua nama dicantumkan."},
+        {zh:"學務處餐廳頁列示第三餐廳每日 07:00–20:00；假期及店家營運可能調整。",en:"The Student Affairs page lists Cafeteria III daily, 07:00–20:00; holiday and vendor hours may change.",id:"Halaman Student Affairs mencantumkan Kantin III setiap hari, 07.00–20.00; jam libur dan gerai dapat berubah."},
+        {hours:{zh:"每日 07:00–20:00（學務處公開頁列示；假期可能調整）",en:"Daily 07:00–20:00 (Student Affairs listing; may change during breaks)",id:"Setiap hari 07.00–20.00 (daftar Student Affairs; dapat berubah saat libur)"}, image:IMG.caf3, imageAlt:{zh:"臺科大第三學生餐廳實景",en:"Taiwan Tech Third Student Restaurant",id:"Kantin Mahasiswa Ketiga Taiwan Tech"}, photoCredit:{zh:"曾泰明 · CC BY-SA 4.0",en:"Taiming2003 · CC BY-SA 4.0",id:"Taiming2003 · CC BY-SA 4.0"}, photoCreditUrl:SRC.commonsCaf3, sources:[["第三學生餐廳實景照片與授權（Wikimedia Commons）",SRC.commonsCaf3],["學務處餐廳介紹",SRC.food],["總務處餐飲資訊", "https://www.general.ntust.edu.tw/p/412-1054-196.php?Lang=zh-tw"]]}),
+      item("hilife","store","H",240,177,
+        {zh:"萊爾富",en:"Hi-Life",id:"Hi-Life"},
+        {zh:"第一學生宿舍 1F",en:"First Student Dormitory, 1F",id:"Asrama Mahasiswa Pertama, lantai 1"},
+        {zh:"宿舍區便利商店，提供食品、飲料、取貨與日常用品服務。",en:"Convenience store in the dormitory area for food, drinks, parcel pickup, and daily essentials.",id:"Toko serba ada di area asrama untuk makanan, minuman, pengambilan paket, dan kebutuhan harian."},
+        {zh:"學務處英文餐廳介紹列為 24 小時；校方 2024 商店清單另列 07:00–03:00，兩份資料有差異，請以店面公告為準。",en:"The Student Affairs English page says 24 hours; a 2024 university vendor list says 07:00–03:00. The sources differ, so check the store notice.",id:"Halaman Student Affairs berbahasa Inggris menyebut 24 jam; daftar toko universitas 2024 menyebut 07.00–03.00. Sumber berbeda, jadi periksa pengumuman toko."},
+        {hours:{zh:"官方資料有差異：學務處頁列 24 小時；2024 商店清單列 07:00–03:00。請以店面公告為準。",en:"Official sources differ: Student Affairs lists 24 hours; the 2024 vendor list says 07:00–03:00. Check the store notice.",id:"Sumber resmi berbeda: Student Affairs mencantumkan 24 jam; daftar toko 2024 menyebut 07.00–03.00. Periksa pengumuman toko."}, hoursType:"missing", image:IMG.dorm1, imageAlt:{zh:"萊爾富所在的第一學生宿舍外觀位置照，非門市照",en:"Dormitory 1 exterior where Hi-Life is located; not a storefront photo",id:"Tampak luar Asrama 1 tempat Hi-Life berada; bukan foto toko"}, photoCredit:{zh:"臺科大總務處宿舍照片（位置參考）",en:"Taiwan Tech General Affairs dorm photo (location reference)",id:"Foto asrama General Affairs Taiwan Tech (referensi lokasi)"}, photoCreditUrl:SRC.dorm1, sources:[["萊爾富位置參考：第一學生宿舍照片",SRC.dorm1],["學務處餐廳介紹",SRC.food],["校方商店清單（2024）",SRC.vendors],["宿舍位置參考",SRC.dorms]]}),
+      item("dorm1","dorm","D1",232,149,
+        {zh:"第一學生宿舍",en:"First Student Dormitory",id:"Asrama Mahasiswa Pertama"},
+        {zh:"校園北側；第一宿舍",en:"North campus; Dormitory 1",id:"Sisi utara kampus; Asrama 1"},
+        {zh:"第一宿舍於 2020 年完成拆除重建，為地下 2 層、地上 14 層的學生宿舍。宿舍房型、申請資格與管理規定請查看學務處資訊。",en:"Dormitory 1 was rebuilt in 2020 as a 14-floor residence with two basement levels. See Student Affairs for room types, eligibility, and rules.",id:"Asrama 1 dibangun kembali pada 2020, dengan 14 lantai dan 2 lantai bawah tanah. Lihat informasi Student Affairs untuk tipe kamar, syarat, dan peraturan."},
+        {zh:"工程竣工與建築樓層資料取自總務處頁面。",en:"Completion and building details are from the General Affairs page.",id:"Informasi penyelesaian dan gedung berasal dari halaman General Affairs."},
+        {image:IMG.dorm1, imageAlt:{zh:"臺科大第一學生宿舍外觀",en:"Taiwan Tech Dormitory 1",id:"Asrama Mahasiswa Pertama Taiwan Tech"}, photoCredit:{zh:"臺科大總務處宿舍照片",en:"Taiwan Tech General Affairs photo",id:"Foto General Affairs Taiwan Tech"}, photoCreditUrl:SRC.dorm1, sources:[["總務處第一宿舍重建照片與介紹",SRC.dorm1],["宿舍資訊",SRC.dorms],["校園配置圖",SRC.map]]}),
+      item("dorm3","dorm","D3",381,149,
+        {zh:"第三學生宿舍",en:"Third Student Dormitory",id:"Asrama Mahasiswa Ketiga"},
+        {zh:"校園北側；第三宿舍",en:"North campus; Dormitory 3",id:"Sisi utara kampus; Asrama 3"},
+        {zh:"校內學生宿舍之一。學校國際事務處宿舍介紹列出第三宿舍的住宿型態及設備；申請與管理資訊請以學務處公告為準。",en:"One of the on-campus residences. The Office of International Affairs describes Dormitory 3’s room types and facilities; check Student Affairs for applications and current rules.",id:"Salah satu asrama kampus. Office of International Affairs menjelaskan tipe kamar dan fasilitas Asrama 3; periksa Student Affairs untuk pendaftaran dan peraturan terbaru."},
+        {zh:"宿舍房型與性別樓層分配可能隨學年度調整。",en:"Room types and floor assignments may change by academic year.",id:"Tipe kamar dan pembagian lantai dapat berubah setiap tahun akademik."},
+        {image:IMG.dorm3, imageAlt:{zh:"臺科大第三學生宿舍包裹領取區實景",en:"Package pickup area inside Taiwan Tech Dormitory 3",id:"Area pengambilan paket di dalam Asrama 3 Taiwan Tech"}, photoCredit:{zh:"第三宿舍介紹頁照片",en:"Photo from the Dormitory 3 information page",id:"Foto dari halaman informasi Asrama 3"}, photoCreditUrl:SRC.dorm3Page, sources:[["學務處第三宿舍專頁",SRC.dorm3OfficialLink],["第三宿舍照片與介紹",SRC.dorm3Page],["宿舍介紹",SRC.dorms],["學務處宿舍申請資訊","https://student.ntust.edu.tw/p/412-1053-8395.php?Lang=zh-tw"],["校園配置圖",SRC.map]]}),
+      item("volleyball","sport","V",155,395,
+        {zh:"排球場",en:"Volleyball Court",id:"Lapangan Voli"},
+        {zh:"體育設施區；以現場場地標示為準",en:"Sports area; follow on-site court signs",id:"Area olahraga; ikuti penanda lapangan di lokasi"},
+        {zh:"校園戶外運動空間。場地開放、課程與社團使用時段可能不同，請留意體育室或現場公告。",en:"Outdoor campus sports facility. Public access, classes, and club schedules may vary; check Sports Office or on-site notices.",id:"Fasilitas olahraga luar ruang. Akses umum, kelas, dan jadwal klub dapat berbeda; periksa pengumuman Sports Office atau lokasi."},
+        {zh:"依校方校園配置圖運動設施區域作示意標示。",en:"Approximate placement follows the sports area on the university campus plan.",id:"Penempatan perkiraan mengikuti area olahraga pada denah kampus."},
+        {image:IMG.volleyball, imageAlt:{zh:"臺科大體育室公開的戶外排球場照片",en:"Outdoor volleyball court shown by Taiwan Tech Sports Office",id:"Lapangan voli luar ruang pada halaman Sports Office Taiwan Tech"}, photoCredit:{zh:"臺科大體育室場地照片",en:"Taiwan Tech Sports Office facility photo",id:"Foto fasilitas Sports Office Taiwan Tech"}, photoCreditUrl:SRC.sports, sources:[["排球場實景照片（臺科大體育室）",SRC.sports],["校園配置圖",SRC.map],["總務處服務資訊","https://www.general.ntust.edu.tw/p/412-1054-196.php?Lang=zh-tw"]]}),
+      item("basketball","sport","B",174,511,
+        {zh:"籃球場",en:"Basketball Court",id:"Lapangan Basket"},
+        {zh:"校園運動設施區",en:"Campus sports area",id:"Area olahraga kampus"},
+        {zh:"校園戶外籃球場。場地使用與開放時間可能受課程、活動或維護影響，請依現場公告。",en:"Outdoor campus basketball court. Access may vary for classes, events, or maintenance; follow on-site notices.",id:"Lapangan basket luar ruang. Akses dapat berubah karena kelas, acara, atau pemeliharaan; ikuti pengumuman di lokasi."},
+        {zh:"籃球場照片取自 Wikimedia Commons；地圖位置依校方配置圖示意。",en:"The basketball court photo is from Wikimedia Commons; map placement follows the university plan.",id:"Foto lapangan basket berasal dari Wikimedia Commons; posisi pada peta mengikuti denah universitas."},
+        {image:IMG.basketball, imageAlt:{zh:"臺科大戶外籃球場實景",en:"Taiwan Tech outdoor basketball court",id:"Lapangan basket luar ruang Taiwan Tech"}, photoCredit:{zh:"B11017010 · Wikimedia Commons · CC0 1.0",en:"B11017010 · Wikimedia Commons · CC0 1.0",id:"B11017010 · Wikimedia Commons · CC0 1.0"}, photoCreditUrl:SRC.commonsBasketball, sources:[["籃球場實景照片與授權（Wikimedia Commons）",SRC.commonsBasketball],["校園配置圖",SRC.map]]}),
+      item("louisa","food","L",405,397,
+        {zh:"路易莎咖啡",en:"Louisa Coffee",id:"Louisa Coffee"},
+        {zh:"醫揚大樓 IA 1F（校方商店清單標示）",en:"Yiyang Building, IA, 1F (university vendor listing)",id:"Gedung Yiyang, IA, lantai 1 (daftar toko universitas)"},
+        {zh:"校園咖啡店，提供咖啡與輕食。校方商店清單將分店位置列於醫揚大樓一樓。",en:"Campus coffee shop serving coffee and light meals. The university vendor list places this branch on the first floor of the Yiyang Building.",id:"Kedai kopi kampus yang menyediakan kopi dan makanan ringan. Daftar toko universitas menempatkan cabang ini di lantai 1 Gedung Yiyang."},
+        {zh:"校方商店清單（2024）列示 07:00–19:00；目前時段請再向店家確認。",en:"The 2024 university vendor list gives 07:00–19:00; confirm current hours with the store.",id:"Daftar toko universitas 2024 mencantumkan 07.00–19.00; konfirmasi jam terbaru dengan toko."},
+        {hours:{zh:"07:00–19:00（校方 2024 清單；請確認目前時段）",en:"07:00–19:00 (2024 university listing; confirm current hours)",id:"07.00–19.00 (daftar universitas 2024; konfirmasi jam terbaru)"}, image:IMG.yiyang, imageAlt:{zh:"路易莎所在的醫揚大樓外觀照片",en:"Yiyang Building, location of the Louisa Coffee branch",id:"Gedung Yiyang, lokasi cabang Louisa Coffee"}, photoCredit:{zh:"公開工程報導照片 · 醫揚大樓",en:"Public project report photo · Yiyang Building",id:"Foto laporan proyek publik · Gedung Yiyang"}, photoCreditUrl:"https://www.audit.gov.tw/p/405-1000-6505%2Cc91.php?Lang=zh-tw", sources:[["校方商店清單（2024）",SRC.vendors],["學務處餐廳聯絡資訊", "https://student.ntust.edu.tw/p/412-1053-8411.php?Lang=zh-tw"],["醫揚大樓照片來源", "https://www.audit.gov.tw/p/405-1000-6505%2Cc91.php?Lang=zh-tw"]]}),
+      item("mos","food","M",294,375,
+        {zh:"摩斯漢堡",en:"MOS Burger",id:"MOS Burger"},
+        {zh:"學生活動中心 1F",en:"Student Center, 1F",id:"Student Center, lantai 1"},
+        {zh:"位於學生活動中心的速食店。校園第一餐廳營運資料也將摩斯列為餐飲櫃位之一。",en:"Quick-service restaurant in the Student Center. Campus dining information lists MOS Burger among the Student Center vendors.",id:"Restoran cepat saji di Student Center. Informasi kantin kampus mencantumkan MOS Burger sebagai salah satu gerai."},
+        {zh:"校方商店清單（2024）列示 07:00–22:00；2026 COSCUP 活動指南另列活動週末時段，營業時間可能隨日期調整。",en:"The 2024 university vendor list gives 07:00–22:00; the 2026 COSCUP guide lists separate event-weekend hours. Schedule may vary.",id:"Daftar toko universitas 2024 mencantumkan 07.00–22.00; panduan COSCUP 2026 mencantumkan jam akhir pekan acara. Jadwal dapat berubah."},
+        {hours:{zh:"校方清單（2024）：07:00–22:00；活動週末可能採特別時段。",en:"University list (2024): 07:00–22:00; event weekends may use a special schedule.",id:"Daftar universitas (2024): 07.00–22.00; akhir pekan acara dapat memakai jadwal khusus."}, image:IMG.stores, imageAlt:{zh:"臺科大學生活動中心 MOS 漢堡與 7-ELEVEN 相鄰店面；此照片作摩斯位置參考",en:"MOS Burger and adjacent 7-ELEVEN at Taiwan Tech; shown as a location reference",id:"MOS Burger dan 7-ELEVEN yang bersebelahan di Taiwan Tech; foto sebagai referensi lokasi"}, photoCredit:{zh:"FooTinder 店面照片",en:"FooTinder store photo",id:"Foto toko FooTinder"}, photoCreditUrl:SRC.mosPhoto, sources:[["臺科大摩斯與 7-ELEVEN 店面照片",SRC.mosPhoto],["校方商店清單（2024）",SRC.vendors],["2026 臺科餐飲指南",SRC.coscup],["學務處餐廳介紹",SRC.food]]})
+    ];
+
+    const placeById = Object.fromEntries(places.map(function(p){ return [p.id,p]; }));
+    const categories = ["all","building","food","store","dorm","sport","landmark"];
+    let currentLang = "zh";
+    let activeCategory = "all";
+    let searchQuery = "";
+    let activeId = null;
+
+    function textFor(object) {
+      if (typeof object === "string") return object;
+      return object ? (object[currentLang] || object.zh || "") : "";
+    }
+    function escapeHtml(value) {
+      return String(value == null ? "" : value).replace(/[&<>"']/g, function(char) {
+        return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char];
+      });
+    }
+    function tr(key) { return TXT[currentLang][key] || TXT.zh[key] || ""; }
+    function setLanguage(language) {
+      currentLang = language;
+      document.documentElement.lang = language === "zh" ? "zh-Hant" : (language === "id" ? "id" : "en");
+      document.querySelectorAll("[data-text]").forEach(function(el) {
+        const key = el.getAttribute("data-text");
+        if (TXT[language][key] != null) el.innerHTML = TXT[language][key];
+      });
+      document.querySelectorAll("[data-placeholder]").forEach(function(el) {
+        const key = el.getAttribute("data-placeholder");
+        el.placeholder = TXT[language][key] || "";
+      });
+      document.getElementById("svgTitle").textContent = language === "zh" ? "臺科大校園配置示意圖" : (language === "en" ? "Taiwan Tech campus schematic" : "Skema kampus Taiwan Tech");
+      document.getElementById("svgDesc").textContent = tr("mapSchematic");
+      renderFilters();
+      renderPlaces();
+      renderPins();
+      if (activeId) showDetails(placeById[activeId], false);
+      const status = document.getElementById("locationStatus");
+      if (!status.dataset.located) status.textContent = tr("locationIdle");
+    }
+    function matchesSearch(place) {
+      if (!searchQuery) return true;
+      const haystack = [
+        place.id, place.kind, place.name.zh, place.name.en, place.name.id,
+        place.location.zh, place.location.en, place.location.id,
+        place.description.zh, place.description.en, place.description.id,
+        place.keywords ? Object.values(place.keywords).join(" ") : ""
+      ].join(" ").toLowerCase();
+      return haystack.indexOf(searchQuery.toLowerCase()) >= 0;
+    }
+    function visiblePlaces() {
+      return places.filter(function(place) {
+        return (activeCategory === "all" || place.kind === activeCategory) && matchesSearch(place);
+      });
+    }
+    function renderFilters() {
+      const node = document.getElementById("filters");
+      node.innerHTML = "";
+      categories.forEach(function(category) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "filter-chip" + (activeCategory === category ? " active" : "");
+        button.textContent = category === "all" ? tr("all") : TXT[currentLang].categories[category];
+        button.setAttribute("aria-pressed", activeCategory === category ? "true" : "false");
+        button.addEventListener("click", function() { activeCategory = category; renderFilters(); renderPlaces(); renderPins(); });
+        node.appendChild(button);
+      });
+    }
+    function renderPlaces() {
+      const node = document.getElementById("placeList");
+      const visible = visiblePlaces();
+      document.getElementById("resultCount").textContent = visible.length + " " + tr("resultUnit");
+      if (!visible.length) {
+        node.innerHTML = '<div class="empty-state">' + escapeHtml(tr("noResults")) + '</div>';
+        return;
+      }
+      node.innerHTML = "";
+      visible.forEach(function(place) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "place-row" + (activeId === place.id ? " selected" : "");
+        button.innerHTML = '<span class="row-icon">' + escapeHtml(place.icon) + '</span><span class="row-text"><span class="row-name">' +
+          escapeHtml(textFor(place.name)) + '</span><span class="row-location">' + escapeHtml(textFor(place.location)) +
+          '</span></span><span class="row-arrow" aria-hidden="true">›</span>';
+        button.addEventListener("click", function(){ selectPlace(place.id, true); });
+        node.appendChild(button);
+      });
+    }
+    function renderPins() {
+      const layer = document.getElementById("pinLayer");
+      layer.innerHTML = "";
+      visiblePlaces().forEach(function(place) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "map-pin" + (activeId === place.id ? " selected" : "");
+        button.dataset.kind = place.kind;
+        button.style.left = (place.x / 1200 * 100) + "%";
+        button.style.top = (place.y / 760 * 100) + "%";
+        button.setAttribute("aria-label", textFor(place.name));
+        button.title = textFor(place.name) + " · " + textFor(place.location);
+        button.innerHTML = '<span aria-hidden="true">' + escapeHtml(place.icon) + '</span><span class="pin-label">' + escapeHtml(textFor(place.name)) + '</span>';
+        button.addEventListener("click", function(){ selectPlace(place.id, true); });
+        layer.appendChild(button);
+      });
+    }
+    function openGoogleMaps(place) {
+      const query = "National Taiwan University of Science and Technology " + place.name.en + " " + place.location.en;
+      return "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(query);
+    }
+    function sourceLabel(source) {
+      return source[0] || tr("currentSource");
+    }
+    function showDetails(place, openDialog) {
+      if (!place) return;
+      const image = place.image
+        ? '<img src="' + escapeHtml(place.image) + '" alt="' + escapeHtml(textFor(place.imageAlt)) + '">'
+        : "";
+      let sources = place.sources || [];
+      const creditText = textFor(place.photoCredit) || (currentLang === "zh" ? "照片來源見資料來源" : (currentLang === "en" ? "Photo source linked below" : "Sumber foto ditautkan di bawah"));
+      const creditHref = place.photoCreditUrl || (sources[0] ? sources[0][1] : "#");
+      const credit = place.image ? '<a class="photo-credit" href="' + escapeHtml(creditHref) + '" target="_blank" rel="noopener">' + escapeHtml(creditText) + ' ↗</a>' : "";
+      const note = textFor(place.note) ? '<div class="detail-note"><span class="fact-label">' + escapeHtml(tr("detailNote")) + '</span><span class="fact-value">' + escapeHtml(textFor(place.note)) + '</span></div>' : "";
+      let hours = place.hours ? textFor(place.hours) : "";
+      if (!hours) hours = tr("noHours");
+      let sourceHtml = sources.map(function(source) {
+        return '<a class="source-link" href="' + escapeHtml(source[1]) + '" target="_blank" rel="noopener">' + escapeHtml(sourceLabel(source)) + ' ↗</a>';
+      }).join("");
+      const hoursClass = place.hoursType === "missing" ? " fact full no-data" : " fact full";
+      const content = document.getElementById("detailContent");
+      content.innerHTML =
+        '<div class="detail-image-wrap">' +
+          '<div class="hero-illustration"><div class="illustration-mark">' + escapeHtml(place.icon) + '</div></div>' +
+          image + credit +
+        '</div>' +
+        '<div class="detail-content">' +
+          '<div class="detail-meta"><span class="detail-kind">' + escapeHtml(TXT[currentLang].categories[place.kind]) + '</span><span class="detail-code">' + escapeHtml(place.icon) + '</span></div>' +
+          '<h2 id="detailTitle">' + escapeHtml(textFor(place.name)) + '</h2>' +
+          '<p class="detail-subtitle">' + escapeHtml(textFor(place.location)) + '</p>' +
+          '<p class="detail-description">' + escapeHtml(textFor(place.description)) + '</p>' +
+          note +
+          '<div class="detail-facts">' +
+            '<div class="fact"><span class="fact-label">' + escapeHtml(tr("detailLocation")) + '</span><span class="fact-value">' + escapeHtml(textFor(place.location)) + '</span></div>' +
+            '<div class="' + hoursClass.trim() + '"><span class="fact-label">' + escapeHtml(tr("detailHours")) + '</span><span class="fact-value">' + escapeHtml(hours) + '</span></div>' +
+          '</div>' +
+          '<div><span class="fact-label">' + escapeHtml(tr("detailSource")) + '</span><div class="source-list">' + sourceHtml + '</div></div>' +
+          '<div class="detail-actions"><a class="route" href="' + escapeHtml(openGoogleMaps(place)) + '" target="_blank" rel="noopener">↗ ' + escapeHtml(tr("route")) + '</a><button type="button" id="detailCloseButton">' + escapeHtml(tr("close")) + '</button></div>' +
+        '</div>';
+      const closeBtn = document.getElementById("detailCloseButton");
+      closeBtn.addEventListener("click", function(){ document.getElementById("detailDialog").close(); });
+      const detailImage = content.querySelector(".detail-image-wrap img");
+      if (detailImage) detailImage.addEventListener("error", function(){ this.classList.add("hidden"); });
+      if (openDialog && !document.getElementById("detailDialog").open) document.getElementById("detailDialog").showModal();
+    }
+    function selectPlace(id, openDialog) {
+      activeId = id;
+      renderPlaces();
+      renderPins();
+      showDetails(placeById[id], openDialog);
+    }
+    document.getElementById("languageSelect").addEventListener("change", function(event){ setLanguage(event.target.value); });
+    document.getElementById("searchInput").addEventListener("input", function(event) {
+      searchQuery = event.target.value.trim();
+      renderPlaces();
+      renderPins();
+    });
+    document.getElementById("clearButton").addEventListener("click", function() {
+      document.getElementById("searchInput").value = "";
+      searchQuery = "";
+      activeCategory = "all";
+      renderFilters();
+      renderPlaces();
+      renderPins();
+    });
+    document.getElementById("dialogClose").addEventListener("click", function(){ document.getElementById("detailDialog").close(); });
+    document.getElementById("detailDialog").addEventListener("click", function(event) {
+      if (event.target === event.currentTarget) event.currentTarget.close();
+    });
+    document.getElementById("schoolLogo").addEventListener("error", function() {
+      this.hidden = true;
+      document.getElementById("logoFallback").hidden = false;
+    });
+
+    const geoBounds = { minLat: 25.0105, maxLat: 25.0170, minLon: 121.5378, maxLon: 121.5450 };
+    document.getElementById("locateButton").addEventListener("click", function() {
+      const status = document.getElementById("locationStatus");
+      const button = this;
+      if (!navigator.geolocation) {
+        status.textContent = tr("locationUnsupported");
+        return;
+      }
+      button.disabled = true;
+      button.querySelector("span").textContent = tr("locating");
+      status.textContent = tr("locationLoading");
+      navigator.geolocation.getCurrentPosition(function(position) {
+        const latitude = position.coords.latitude;
+        const longitude = position.coords.longitude;
+        const isInside = latitude >= geoBounds.minLat && latitude <= geoBounds.maxLat && longitude >= geoBounds.minLon && longitude <= geoBounds.maxLon;
+        if (isInside) {
+          const x = (longitude - geoBounds.minLon) / (geoBounds.maxLon - geoBounds.minLon) * 1200;
+          const y = (geoBounds.maxLat - latitude) / (geoBounds.maxLat - geoBounds.minLat) * 760;
+          const marker = document.getElementById("userMarker");
+          marker.style.left = (x / 1200 * 100) + "%";
+          marker.style.top = (y / 760 * 100) + "%";
+          marker.classList.add("visible");
+          status.textContent = tr("locationSuccess");
+        } else {
+          status.textContent = tr("locationOutside");
+        }
+        status.dataset.located = "true";
+        button.disabled = false;
+        button.querySelector("span").textContent = tr("locate");
+      }, function(error) {
+        status.textContent = error.code === 1 ? tr("locationDenied") : tr("locationDenied");
+        button.disabled = false;
+        button.querySelector("span").textContent = tr("locate");
+      }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+    });
+    setLanguage("zh");
+  </script>
+</body>
+</html>
