@@ -27,6 +27,7 @@
       --dorm: #3f7281;
       --sport: #5a8193;
       --landmark: #748c9b;
+      --mobility: #1b7d78;
     }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
@@ -133,6 +134,7 @@
     .row-text { min-width: 0; flex: 1; }
     .row-name { display: block; color: var(--navy); font-size: 12px; font-weight: 800; line-height: 1.35; }
     .row-location { display: block; color: #82909c; font-size: 10px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row-bike-live { display: block; color: #1b6c63; font-size: 9px; margin-top: 4px; white-space: normal; line-height: 1.45; }
     .row-arrow { color: #9aa8b4; font-size: 16px; }
     .empty-state { padding: 35px 16px; color: var(--muted); text-align: center; font-size: 13px; line-height: 1.7; }
     .map-panel { min-width: 0; display: flex; flex-direction: column; }
@@ -144,6 +146,7 @@
     .map-heading p { margin: 3px 0 0; color: var(--muted); font-size: 11px; }
     .map-heading a { color: var(--blue); text-decoration: none; font-size: 11px; font-weight: 800; white-space: nowrap; }
     .map-heading a:hover { text-decoration: underline; }
+    .map-links { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 13px; }
     .map-frame {
       position: relative; width: 100%; aspect-ratio: 1200 / 760; min-height: 400px; overflow: hidden;
       background-color: #e7edf1;
@@ -178,6 +181,7 @@
     .map-pin[data-kind="dorm"] { background: var(--dorm); }
     .map-pin[data-kind="sport"] { background: var(--sport); }
     .map-pin[data-kind="landmark"] { background: var(--landmark); }
+    .map-pin[data-kind="mobility"] { background: var(--mobility); }
     .pin-label {
       position: absolute; left: 21px; top: -7px; white-space: nowrap; padding: 4px 8px;
       color: var(--navy); border: 1px solid rgba(177,192,203,.95); border-radius: 3px;
@@ -208,6 +212,7 @@
     .legend-dot.dorm { background: var(--dorm); }
     .legend-dot.sport { background: var(--sport); }
     .legend-dot.landmark { background: var(--landmark); }
+    .legend-dot.mobility { background: var(--mobility); }
     .location-status {
       margin-left: auto; color: #738596; font-size: 10px; min-width: 100px; text-align: right;
     }
@@ -274,6 +279,28 @@
     .fact.full { grid-column: 1 / -1; }
     .fact-label { display: block; color: #6b7d8b; font-size: 10px; font-weight: 700; letter-spacing: .01em; margin-bottom: 4px; }
     .fact-value { display: block; color: #35495b; font-size: 11px; line-height: 1.6; }
+    .detail-section { margin: 20px 0 0; }
+    .section-title { margin: 0 0 10px; color: var(--navy); font-size: 14px; letter-spacing: -.01em; }
+    .section-kicker { margin: -5px 0 10px; color: #7a8995; font-size: 10px; line-height: 1.6; }
+    .menu-card { display: grid; grid-template-columns: 112px minmax(0,1fr); gap: 14px; padding: 12px; border: 1px solid #dce4e9; border-radius: 5px; background: #fbfcfd; }
+    .menu-photo { width: 112px; height: 112px; display: block; object-fit: cover; border-radius: 4px; background: #e8edf1; }
+    .menu-photo.hidden { display: none; }
+    .menu-copy { min-width: 0; }
+    .menu-items { margin: 0; padding: 0; list-style: none; }
+    .menu-item { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 6px 0; border-bottom: 1px solid #e7ecef; color: #44596a; font-size: 11px; line-height: 1.5; }
+    .menu-item:last-child { border-bottom: 0; }
+    .menu-price { flex: none; color: var(--navy); font-weight: 800; white-space: nowrap; }
+    .menu-links { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+    .menu-note { margin: 9px 0 0; color: #7b8995; font-size: 10px; line-height: 1.65; }
+    .academic-list { display: grid; gap: 9px; }
+    .program-card { padding: 11px 12px; border: 1px solid #dce4e9; border-left: 3px solid #8399a8; border-radius: 4px; background: #f8fafb; }
+    .program-card h4 { margin: 0 0 7px; color: var(--navy); font-size: 12px; }
+    .program-card p { margin: 5px 0; color: #526474; font-size: 10px; line-height: 1.7; }
+    .program-card strong { color: #29485f; }
+    .program-link { display: inline-flex; margin-top: 5px; color: #315f7d; font-size: 10px; font-weight: 800; text-decoration: none; }
+    .program-link:hover { text-decoration: underline; }
+    .bike-live { color: #1b6c63; font-weight: 800; }
+    .bike-live.stale { color: #8b672f; }
     .source-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 4px; }
     .source-link {
       display: inline-flex; align-items: center; gap: 5px; text-decoration: none; padding: 7px 10px;
@@ -332,6 +359,10 @@
       .detail-content h2 { font-size: 22px; }
       .detail-facts { grid-template-columns: 1fr; }
       .fact.full { grid-column: auto; }
+      .map-links { justify-content: flex-start; }
+      .menu-card { grid-template-columns: 84px minmax(0,1fr); gap: 10px; padding: 9px; }
+      .menu-photo { width: 84px; height: 84px; }
+      .menu-item { font-size: 10px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
@@ -368,8 +399,8 @@
           <p data-text="subtitle">搜尋地點、篩選類別，或點選地圖標記查看校園資訊。</p>
         </div>
         <div class="hero-stats" aria-label="Map information">
-          <div class="stat"><strong>21</strong><span data-text="statPlaces">校園地點</span></div>
-          <div class="stat"><strong>6</strong><span data-text="statCategories">分類</span></div>
+          <div class="stat"><strong id="placeTotal">30</strong><span data-text="statPlaces">校園地點</span></div>
+          <div class="stat"><strong>7</strong><span data-text="statCategories">分類</span></div>
           <div class="stat"><strong>3</strong><span data-text="statLanguages">語言</span></div>
         </div>
       </section>
@@ -391,7 +422,7 @@
           <div class="side-heading">
             <div class="side-heading-top">
               <h2 data-text="listTitle">校園地點</h2>
-              <span class="result-count" id="resultCount">21 個地點</span>
+              <span class="result-count" id="resultCount">30 個地點</span>
             </div>
             <div class="filters" id="filters" role="group" aria-label="Filter by category"></div>
           </div>
@@ -404,7 +435,10 @@
               <h2 id="mapTitle" data-text="mapTitle">校園配置示意圖</h2>
               <p data-text="mapCaption">點選地標即可查看介紹、資料來源與導航</p>
             </div>
-            <a href="https://www.ntust.edu.tw/p/412-1000-102.php?Lang=zh-tw" target="_blank" rel="noopener" data-text="openMap">開啟校方地圖 ↗</a>
+            <div class="map-links">
+              <a href="https://www.ntust.edu.tw/p/412-1000-102.php?Lang=zh-tw" target="_blank" rel="noopener" data-text="openMap">開啟校方地圖 ↗</a>
+              <a href="https://www.youbike.com.tw/region/taipei/stations/list/" target="_blank" rel="noopener" data-text="openBikeMap">YouBike 站點 ↗</a>
+            </div>
           </div>
           <div class="map-frame" id="mapFrame">
             <svg class="map-art" viewBox="0 0 1200 760" preserveAspectRatio="none" role="img" aria-labelledby="svgTitle svgDesc">
@@ -443,6 +477,7 @@
                 <g><rect x="176" y="123" width="112" height="62" rx="5"/><path d="M176 123l16-12h112l-16 12z" class="roof"/><text x="232" y="157">D1</text></g>
                 <g><rect x="325" y="123" width="112" height="62" rx="5"/><path d="M325 123l16-12h112l-16 12z" class="roof"/><text x="381" y="157">D3</text></g>
                 <g><rect x="468" y="123" width="112" height="62" rx="5"/><path d="M468 123l16-12h112l-16 12z" class="roof"/><text x="524" y="157">D2</text></g>
+                <g><rect x="468" y="263" width="112" height="62" rx="5"/><path d="M468 263l16-12h112l-16 12z" class="roof"/><text x="524" y="299">T1</text></g>
                 <g><rect x="758" y="134" width="115" height="63" rx="5"/><path d="M758 134l16-12h115l-16 12z" class="roof"/><text x="815" y="169">EE</text></g>
                 <g><rect x="131" y="263" width="110" height="64" rx="5"/><path d="M131 263l15-12h110l-15 12z" class="roof"/><text x="186" y="299">GYM</text></g>
                 <g><rect x="328" y="260" width="112" height="62" rx="5"/><path d="M328 260l15-12h112l-15 12z" class="roof"/><text x="384" y="296">T3</text></g>
@@ -451,6 +486,7 @@
                 <g><rect x="204" y="353" width="122" height="72" rx="5"/><path d="M204 353l15-12h122l-15 12z" class="roof"/><text x="265" y="394">S</text></g>
                 <g><rect x="365" y="365" width="112" height="64" rx="5"/><path d="M365 365l15-12h112l-15 12z" class="roof"/><text x="421" y="401">IA</text></g>
                 <g><rect x="537" y="370" width="105" height="61" rx="5"/><path d="M537 370l15-12h105l-15 12z" class="roof"/><text x="589" y="406">AD</text></g>
+                <g><rect x="650" y="370" width="105" height="61" rx="5"/><path d="M650 370l15-12h105l-15 12z" class="roof"/><text x="702" y="406">E1</text></g>
                 <g><rect x="772" y="381" width="105" height="62" rx="5"/><path d="M772 381l15-12h105l-15 12z" class="roof"/><text x="824" y="417">E2</text></g>
                 <g><rect x="281" y="473" width="122" height="66" rx="5"/><path d="M281 473l16-12h122l-16 12z" class="roof"/><text x="342" y="511">TR</text></g>
                 <g><rect x="478" y="474" width="113" height="67" rx="5"/><path d="M478 474l16-12h113l-16 12z" class="roof"/><text x="534" y="512">T4</text></g>
@@ -486,6 +522,7 @@
             <span class="legend-item"><i class="legend-dot dorm"></i><span data-text="legendDorm">宿舍</span></span>
             <span class="legend-item"><i class="legend-dot sport"></i><span data-text="legendSport">運動</span></span>
             <span class="legend-item"><i class="legend-dot landmark"></i><span data-text="legendLandmark">地標</span></span>
+            <span class="legend-item"><i class="legend-dot mobility"></i><span data-text="legendMobility">YouBike</span></span>
             <span class="location-status" id="locationStatus" aria-live="polite"></span>
           </div>
         </section>
@@ -514,17 +551,20 @@
         title: "臺科校園導覽", subtitle: "搜尋地點、篩選類別，或點選地圖標記查看校園資訊。",
         statPlaces: "校園地點", statCategories: "分類", statLanguages: "語言", searchPlaceholder: "搜尋大樓、商店或設施",
         locate: "顯示目前位置", locating: "正在取得位置…", clear: "清除搜尋", listTitle: "校園地點",
-        mapTitle: "校園配置示意圖", mapCaption: "點選地標即可查看介紹、資料來源與導航", openMap: "開啟校方地圖 ↗",
-        youAreHere: "目前位置", legendBuilding: "建築", legendFood: "餐飲", legendStore: "商店", legendDorm: "宿舍", legendSport: "運動", legendLandmark: "地標",
-        notice: "<strong>資料提醒：</strong>校園圖為依校方配置圖重繪的示意圖，非測量比例圖。商店營業資訊依公開頁面整理；寒暑假、假日及店家異動可能調整，出發前請查看來源公告。定位功能需允許瀏覽器存取位置。",
+        mapTitle: "校園配置示意圖", mapCaption: "點選地標查看介紹、課程／菜單、資料來源與導航", openMap: "開啟校方地圖 ↗", openBikeMap: "YouBike 即時站點 ↗",
+        youAreHere: "目前位置", legendBuilding: "建築", legendFood: "餐飲", legendStore: "商店", legendDorm: "宿舍", legendSport: "運動", legendLandmark: "地標", legendMobility: "YouBike",
+        notice: "<strong>資料提醒：</strong>校園圖為依校方配置圖重繪的示意圖，非測量比例圖；YouBike 標記僅作校園周邊位置參考。菜單價格與店家時段依公開來源整理，可能更新或因假期調整，出發前請查原始公告。課程與職涯為方向摘要，實際課程依系所公告。定位功能需允許瀏覽器存取位置。",
         footerSources: "資料來源：臺科大校園配置圖、校內配置圖文字說明、學務處餐廳介紹、總務處公共藝術與宿舍資料，以及公開商店清單。各地點卡片內附來源連結。",
         footerDate: "資料整理：2026.12 · 靜態網頁，無後端", resultUnit: "個地點", all: "全部",
-        categories: { building: "建築", food: "餐飲", store: "商店", dorm: "宿舍", sport: "運動", landmark: "地標" },
+        categories: { building: "建築", food: "餐飲", store: "商店", dorm: "宿舍", sport: "運動", landmark: "地標", mobility: "YouBike" },
         noResults: "找不到符合條件的地點。試試其他關鍵字或分類。",
         locationIdle: "可使用瀏覽器定位", locationLoading: "正在取得目前位置…",
         locationSuccess: "已標示目前位置（示意圖約略顯示）", locationOutside: "已取得位置；目前在校園圖範圍外。",
         locationDenied: "無法取得位置。請允許瀏覽器定位，或檢查裝置設定。", locationUnsupported: "此瀏覽器不支援定位功能。",
         detailLocation: "位置", detailHours: "營業資訊", detailDetails: "地點簡介", detailNote: "補充說明", detailSource: "公開資料來源",
+        menuTitle: "菜單與價目", menuPriceLabel: "價格", menuDisclaimer: "公開菜單參考；品項、售價與供應情況依店家現場為準。", menuNoPrices: "目前沒有可核實的固定價目；請查看店家最新菜單或現場標示。", openMenu: "完整菜單／訂餐 ↗",
+        academicTitle: "系所課程與職涯方向", courseAreas: "課程領域", careerPaths: "常見出路", academicNote: "課程摘要依系所公開課程或研究領域整理；職涯是可能方向，非就業保證。",
+        bikeAvailability: "即時借還車況", bikeRent: "可借", bikeReturn: "可還", bikeUpdated: "更新", bikeUnavailable: "即時車況暫時無法連線，請查看 YouBike 官方站點。",
         route: "用 Google 地圖導航", close: "關閉", currentSource: "開啟來源 ↗", noHours: "未找到可核實的固定營業時段；請留意店家公告。",
         eventHours: "公開資料僅提供活動期間時段，不能代表全年營業時間。",
         mapSchematic: "示意圖 · 非比例尺", office: "學校官方資料", userProvided: "地點名稱由使用者提供"
@@ -534,17 +574,20 @@
         title: "Taiwan Tech Campus Guide", subtitle: "Search, filter by category, or select a map marker for campus information.",
         statPlaces: "places", statCategories: "categories", statLanguages: "languages", searchPlaceholder: "Search buildings, shops, or facilities",
         locate: "Show my location", locating: "Locating…", clear: "Clear search", listTitle: "Campus places",
-        mapTitle: "Campus schematic", mapCaption: "Select a place for its introduction, sources, and directions", openMap: "Open official map ↗",
-        youAreHere: "Your location", legendBuilding: "Buildings", legendFood: "Dining", legendStore: "Shops", legendDorm: "Dorms", legendSport: "Sports", legendLandmark: "Landmarks",
-        notice: "<strong>Data note:</strong> This schematic is redrawn from Taiwan Tech’s campus plan and is not to scale. Business hours come from public pages and may change during breaks, holidays, or vendor changes. Check the linked source before visiting. Location access requires browser permission.",
+        mapTitle: "Campus schematic", mapCaption: "Select a marker for its introduction, courses or menu, sources, and directions", openMap: "Open official map ↗", openBikeMap: "Live YouBike stations ↗",
+        youAreHere: "Your location", legendBuilding: "Buildings", legendFood: "Dining", legendStore: "Shops", legendDorm: "Dorms", legendSport: "Sports", legendLandmark: "Landmarks", legendMobility: "YouBike",
+        notice: "<strong>Data note:</strong> This schematic is redrawn from Taiwan Tech’s plan and is not to scale; YouBike pins show approximate nearby locations. Menu prices and opening hours come from public sources and may change. Check the linked source before visiting. Course and career information is a brief guide, not a job guarantee. Location access requires browser permission.",
         footerSources: "Sources include Taiwan Tech’s campus map and building directory, Student Affairs cafeteria information, General Affairs public art and dormitory pages, and published vendor listings. Each place card links to its sources.",
         footerDate: "Compiled Dec 2026 · Static site, no backend", resultUnit: "places", all: "All",
-        categories: { building: "Buildings", food: "Dining", store: "Shops", dorm: "Dorms", sport: "Sports", landmark: "Landmarks" },
+        categories: { building: "Buildings", food: "Dining", store: "Shops", dorm: "Dorms", sport: "Sports", landmark: "Landmarks", mobility: "YouBike" },
         noResults: "No matching places. Try another keyword or category.",
         locationIdle: "Browser location available", locationLoading: "Getting your location…",
         locationSuccess: "Your location is marked approximately on the schematic.", locationOutside: "Location found; it is outside this campus map.",
         locationDenied: "Could not get your location. Allow browser access or check device settings.", locationUnsupported: "This browser does not support geolocation.",
         detailLocation: "Location", detailHours: "Opening information", detailDetails: "About this place", detailNote: "Additional note", detailSource: "Public sources",
+        menuTitle: "Menu and prices", menuPriceLabel: "Price", menuDisclaimer: "Public menu reference; confirm current items, prices, and availability with the vendor.", menuNoPrices: "No fixed prices could be verified. Check the latest vendor menu or on-site listing.", openMenu: "Full menu / order ↗",
+        academicTitle: "Programs, courses, and career directions", courseAreas: "Course areas", careerPaths: "Career directions", academicNote: "Course summaries follow public department information. Career paths are possibilities, not employment guarantees.",
+        bikeAvailability: "Live bike availability", bikeRent: "Bikes", bikeReturn: "Docks", bikeUpdated: "Updated", bikeUnavailable: "Live status is temporarily unavailable. Check the official YouBike station list.",
         route: "Get directions in Google Maps", close: "Close", currentSource: "Open source ↗", noHours: "No fixed public hours could be verified. Check the vendor’s announcements.",
         eventHours: "The public listing only gives hours for the named event; these are not year-round hours.",
         mapSchematic: "Schematic · not to scale", office: "Official university source", userProvided: "Place name supplied by the user"
@@ -554,17 +597,20 @@
         title: "Panduan Kampus Taiwan Tech", subtitle: "Cari lokasi, saring kategori, atau pilih penanda peta untuk melihat informasi.",
         statPlaces: "lokasi", statCategories: "kategori", statLanguages: "bahasa", searchPlaceholder: "Cari gedung, toko, atau fasilitas",
         locate: "Tampilkan lokasi saya", locating: "Mencari lokasi…", clear: "Hapus pencarian", listTitle: "Lokasi kampus",
-        mapTitle: "Skema kampus", mapCaption: "Pilih lokasi untuk melihat pengantar, sumber, dan petunjuk arah", openMap: "Buka peta resmi ↗",
-        youAreHere: "Lokasi Anda", legendBuilding: "Gedung", legendFood: "Makanan", legendStore: "Toko", legendDorm: "Asrama", legendSport: "Olahraga", legendLandmark: "Landmark",
-        notice: "<strong>Catatan data:</strong> Skema ini digambar ulang berdasarkan denah kampus Taiwan Tech dan tidak sesuai skala. Jam operasional berasal dari halaman publik dan dapat berubah saat libur, akhir pekan, atau pergantian penyewa. Periksa sumber tertaut sebelum berkunjung. Fitur lokasi memerlukan izin browser.",
+        mapTitle: "Skema kampus", mapCaption: "Pilih penanda untuk melihat pengantar, kuliah atau menu, sumber, dan petunjuk arah", openMap: "Buka peta resmi ↗", openBikeMap: "Stasiun YouBike langsung ↗",
+        youAreHere: "Lokasi Anda", legendBuilding: "Gedung", legendFood: "Makanan", legendStore: "Toko", legendDorm: "Asrama", legendSport: "Olahraga", legendLandmark: "Landmark", legendMobility: "YouBike",
+        notice: "<strong>Catatan data:</strong> Skema digambar ulang dari denah Taiwan Tech dan tidak sesuai skala; penanda YouBike menunjukkan lokasi sekitar secara perkiraan. Harga menu dan jam buka berasal dari sumber publik dan dapat berubah. Periksa sumber tertaut sebelum berkunjung. Ringkasan kuliah dan karier adalah panduan, bukan jaminan pekerjaan. Fitur lokasi memerlukan izin browser.",
         footerSources: "Sumber mencakup peta dan daftar gedung Taiwan Tech, informasi kantin dari Student Affairs, halaman seni publik dan asrama dari General Affairs, serta daftar toko yang dipublikasikan. Setiap kartu lokasi memiliki tautan sumber.",
         footerDate: "Disusun Des 2026 · Situs statis, tanpa backend", resultUnit: "lokasi", all: "Semua",
-        categories: { building: "Gedung", food: "Makanan", store: "Toko", dorm: "Asrama", sport: "Olahraga", landmark: "Landmark" },
+        categories: { building: "Gedung", food: "Makanan", store: "Toko", dorm: "Asrama", sport: "Olahraga", landmark: "Landmark", mobility: "YouBike" },
         noResults: "Lokasi tidak ditemukan. Coba kata kunci atau kategori lain.",
         locationIdle: "Lokasi browser tersedia", locationLoading: "Mendapatkan lokasi…",
         locationSuccess: "Lokasi Anda ditandai secara perkiraan pada skema.", locationOutside: "Lokasi ditemukan; berada di luar peta kampus ini.",
         locationDenied: "Lokasi tidak dapat diperoleh. Izinkan akses browser atau periksa setelan perangkat.", locationUnsupported: "Browser ini tidak mendukung geolokasi.",
         detailLocation: "Lokasi", detailHours: "Informasi jam buka", detailDetails: "Tentang lokasi ini", detailNote: "Catatan tambahan", detailSource: "Sumber publik",
+        menuTitle: "Menu dan harga", menuPriceLabel: "Harga", menuDisclaimer: "Referensi menu publik; konfirmasi menu, harga, dan ketersediaan terbaru kepada toko.", menuNoPrices: "Harga tetap belum dapat diverifikasi. Periksa menu terbaru atau daftar di toko.", openMenu: "Menu lengkap / pesan ↗",
+        academicTitle: "Program, mata kuliah, dan arah karier", courseAreas: "Bidang kuliah", careerPaths: "Arah karier", academicNote: "Ringkasan mengikuti informasi publik departemen. Arah karier adalah kemungkinan, bukan jaminan kerja.",
+        bikeAvailability: "Ketersediaan sepeda langsung", bikeRent: "Sepeda", bikeReturn: "Slot kosong", bikeUpdated: "Diperbarui", bikeUnavailable: "Status langsung sementara tidak tersedia. Lihat daftar stasiun YouBike resmi.",
         route: "Petunjuk arah di Google Maps", close: "Tutup", currentSource: "Buka sumber ↗", noHours: "Jam operasional tetap tidak dapat diverifikasi. Periksa pengumuman toko.",
         eventHours: "Daftar publik hanya mencantumkan jam selama acara tersebut; jam ini bukan jadwal sepanjang tahun.",
         mapSchematic: "Skema · tidak sesuai skala", office: "Sumber resmi universitas", userProvided: "Nama lokasi diberikan oleh pengguna"
@@ -574,7 +620,18 @@
     const SRC = {
       map: "https://www.ntust.edu.tw/p/412-1000-102.php?Lang=zh-tw",
       config: "https://www.ntust.edu.tw/p/404-1000-88778.php?Lang=zh-tw",
+      courseMap: "https://academic.ntust.edu.tw/p/404-1048-78991.php?Lang=zh-tw",
       food: "https://student.ntust.edu.tw/p/404-1053-93872.php?Lang=en",
+      foodMenu: "https://coscup.org/NTUST-Foodlist/",
+      caf3Menu: "https://food.suiis.com/menu.aspx?id=11316",
+      sevenMenu: "https://www.7-11.com.tw/freshfoods/23_rice/index.aspx",
+      familyMenu: "https://www.family.com.tw/Marketing/zh/FreshFood/Product",
+      louisaMenu: "https://www.louisacoffee.co/products_list/8",
+      louisaBranchHours: "https://donna.tw/louisa-coffee/",
+      mosMenu: "https://www.mos.com.tw/menu/set.aspx",
+      hilifeMenu: "https://hievent.hilife.com.tw/HiShare/Menu/?listid=A11",
+      youBikeMap: "https://www.youbike.com.tw/region/taipei/stations/list/",
+      youBikeFeed: "https://tcgbusfs.blob.core.windows.net/dotapp/youbike/v2/youbike_immediate.json",
       vendors: "https://www.secretariat.ntust.edu.tw/var/file/63/1063/img/367/400107869.pdf",
       publicArt: "https://www.general.ntust.edu.tw/p/412-1054-186.php?Lang=zh-tw",
       library: "https://library.ntust.edu.tw/p/412-1049-115.php?Lang=en",
@@ -591,6 +648,7 @@
       t3Photo: "https://guide.104.com.tw/career/school/5021000000/",
       kirabase: "https://kirabase.com.tw/stores",
       kirabaseBooking: "https://inline.app/booking/-MeNcbDasiIykiow2Hfb%3Ainline-live-2/-Oc-HApMsQN2WEaU4y40?language=zh-tw",
+      kirabaseHours: "https://concafe.joelin.cc/cafe/kirabase-ntust/",
       kirabasePhoto: "https://leho.com.tw/archives/203192",
       commonsPond: "https://commons.wikimedia.org/wiki/File:NTUST_Cannon_pool.jpg",
       commonsIb: "https://commons.wikimedia.org/wiki/File:NTUST_IB_building.jpg",
@@ -611,6 +669,8 @@
       caf3: "https://commons.wikimedia.org/wiki/Special:FilePath/%E6%9B%BE%E6%B3%B0%E6%98%8E%20%E5%8F%B0%E7%A7%91%E5%A4%A7%E7%AC%AC%E4%B8%89%E5%AD%B8%E7%94%9F%E9%A4%90%E5%BB%B3.jpg?width=1280",
       t2: "https://commons.wikimedia.org/wiki/Special:FilePath/%E6%9B%BE%E6%B3%B0%E6%98%8E%20%E5%9C%8B%E7%AB%8B%E8%87%BA%E7%81%A3%E7%A7%91%E6%8A%80%E5%A4%A7%E5%AD%B8%20%E7%AC%AC%E4%BA%8C%E6%95%99%E5%AD%B8%E5%A4%A7%E6%A8%93%E4%B8%AD%E5%BA%AD.jpg?width=1280",
       t3: "https://guide.104.com.tw/backend/media/origin/school/549.jpeg",
+      e1: "https://ciie2026.conf.tw/site/userdata/1713/img/carousel/03.png",
+      ee: "https://www.ntust.edu.tw/var/file/0/1000/img/735967045.jpg",
       t4: "https://commons.wikimedia.org/wiki/Special:FilePath/%E6%9B%BE%E6%B3%B0%E6%98%8E%20%E5%9C%8B%E7%AB%8B%E8%87%BA%E7%81%A3%E7%A7%91%E6%8A%80%E5%A4%A7%E5%AD%B8%20%E7%AC%AC%E5%9B%9B%E6%95%99%E5%AD%B8%E5%A4%A7%E6%A8%93%E4%B8%AD%E5%BA%AD%E8%88%87%E8%A6%96%E8%81%BD%E9%A4%A8%E4%B8%80%E6%99%AF.jpg?width=1280",
       stores: "https://lh3.ggpht.com/p/AF1QipO20zgqeNLhSr3asa3IxQrbrltHg_HB54pUDjc-=s1024",
       baozi: "https://pic.pimg.tw/hanhan00/1731071224-1660897761-g.jpg",
@@ -620,6 +680,10 @@
       volleyball: "https://sport-r.ntust.edu.tw/var/file/69/1069/img/2645/864726756.jpg",
       basketball: "https://commons.wikimedia.org/wiki/Special:FilePath/NTUST%20basketball%20court.jpg?width=1280",
       yiyang: "https://www.audit.gov.tw/var/file/0/1000/pictures/528/m/mczh-tw700x700_large19047_612445845408.jpg",
+      familyDish: "https://www.family.com.tw/Manager/MarketingBS/Content/Pic/food_1209_06.jpg",
+      louisaDish: "https://www.louisacoffee.co/upload/product/20210218_102053-image%28256x256-crop%29.jpg",
+      mosDish: "https://www.mos.com.tw/upload/product/20230629_171848_075.jpg",
+      hilifeDeal: "https://appgamestoragetwn.blob.core.windows.net/blob-appgame/ticket/00025981S.jpg?V=2026121204",
       court: "https://commons.wikimedia.org/wiki/Special:FilePath/NTUST%20basketball%20court.jpg?width=1280"
     };
     const item = (id, kind, icon, x, y, names, locations, descriptions, notes, extras) =>
@@ -754,8 +818,166 @@
         {hours:{zh:"校方清單（2024）：07:00–22:00；活動週末可能採特別時段。",en:"University list (2024): 07:00–22:00; event weekends may use a special schedule.",id:"Daftar universitas (2024): 07.00–22.00; akhir pekan acara dapat memakai jadwal khusus."}, image:IMG.stores, imageAlt:{zh:"臺科大學生活動中心 MOS 漢堡與 7-ELEVEN 相鄰店面；此照片作摩斯位置參考",en:"MOS Burger and adjacent 7-ELEVEN at Taiwan Tech; shown as a location reference",id:"MOS Burger dan 7-ELEVEN yang bersebelahan di Taiwan Tech; foto sebagai referensi lokasi"}, photoCredit:{zh:"FooTinder 店面照片",en:"FooTinder store photo",id:"Foto toko FooTinder"}, photoCreditUrl:SRC.mosPhoto, sources:[["臺科大摩斯與 7-ELEVEN 店面照片",SRC.mosPhoto],["校方商店清單（2024）",SRC.vendors],["2026 臺科餐飲指南",SRC.coscup],["學務處餐廳介紹",SRC.food]]})
     ];
 
+    places.push(
+      item("t1","building","T1",524,294,
+        {zh:"第一教學大樓 T1",en:"Teaching Building I · T1",id:"Gedung Pengajaran I · T1"},
+        {zh:"工程學院；T1",en:"College of Engineering · T1",id:"College of Engineering · T1"},
+        {zh:"工程學院教學空間。校方配置說明列出工程學院與自動化及控制研究所；可從課程地圖查看學程與課程。",en:"Teaching space for the College of Engineering. The university directory lists the college and Graduate Institute of Automation and Control here; use the curriculum directory for program details.",id:"Ruang belajar College of Engineering. Direktori universitas mencantumkan kampus dan Graduate Institute of Automation and Control; lihat direktori kurikulum untuk detail program."},
+        {zh:"樓館與單位依校方配置說明整理；地圖標記為示意位置。",en:"Building and unit information follows the university directory; the map pin is approximate.",id:"Informasi gedung dan unit mengikuti direktori universitas; penanda peta bersifat perkiraan."},
+        {sources:[["校內配置圖文字說明",SRC.config],["校方系所課程地圖總表",SRC.courseMap],["校園配置圖",SRC.map]]}),
+      item("e1","building","E1",702,405,
+        {zh:"工程一館 E1",en:"Engineering Building I · E1",id:"Gedung Teknik I · E1"},
+        {zh:"機械工程系、材料科學與工程系",en:"Mechanical Engineering; Materials Science and Engineering",id:"Mechanical Engineering; Materials Science and Engineering"},
+        {zh:"工程學院教學與實驗空間。機械系涵蓋設計、製造、熱流、控制與材料；材料系聚焦半導體、有機高分子、無機固態、能源與生醫材料。",en:"Engineering teaching and lab space. Mechanical Engineering covers design, manufacturing, thermal-fluid science, control, and materials; Materials Science focuses on semiconductors, polymers, solid-state materials, energy, and biomaterials.",id:"Ruang belajar dan laboratorium teknik. Mechanical Engineering mencakup desain, manufaktur, termofluida, kontrol, dan material; Materials Science berfokus pada semikonduktor, polimer, material padat, energi, dan biomaterial."},
+        {zh:"工程一館入口照片由公開學術活動網站提供；單位配置依校方目錄。",en:"The entrance photo is from a public academic event site; department placement follows the university directory.",id:"Foto pintu masuk berasal dari situs acara akademik publik; penempatan departemen mengikuti direktori universitas."},
+        {image:IMG.e1,imageAlt:{zh:"臺科大工程一館入口與工程學院標誌",en:"Engineering Building I entrance and College of Engineering sign",id:"Pintu masuk Engineering Building I dan tanda College of Engineering"},photoCredit:{zh:"CIIE 2026 公開活動照片",en:"CIIE 2026 public event photo",id:"Foto acara publik CIIE 2026"},photoCreditUrl:"https://ciie2026.conf.tw/site/page.aspx?lang=cht&pid=901&sid=1713",sources:[["工程一館照片", "https://ciie2026.conf.tw/site/page.aspx?lang=cht&pid=901&sid=1713"],["校內配置圖文字說明",SRC.config],["機械系官方簡介","https://www.me.ntust.edu.tw/p/412-1005-2178.php?Lang=zh-tw"],["材料系研究發展方向","https://mse.ntust.edu.tw/p/412-1019-257.php?Lang=zh-tw"]]}),
+      item("e2","building","E2",824,414,
+        {zh:"工程二館 E2",en:"Engineering Building II · E2",id:"Gedung Teknik II · E2"},
+        {zh:"化學工程系、營建工程系",en:"Chemical Engineering; Civil and Construction Engineering",id:"Chemical Engineering; Civil and Construction Engineering"},
+        {zh:"工程學院教學與實驗空間。化工將化學、生物、物理與數學原理用於製程、材料、能源與生醫應用；營建涵蓋結構、大地、材料、資訊與營建管理。",en:"Engineering teaching and lab space. Chemical Engineering applies chemistry, biology, physics, and mathematics to processes, materials, energy, and biomedical applications; Civil and Construction Engineering covers structures, geotechnics, materials, information technology, and construction management.",id:"Ruang belajar dan laboratorium teknik. Chemical Engineering menerapkan kimia, biologi, fisika, dan matematika untuk proses, material, energi, dan biomedis; Civil and Construction Engineering mencakup struktur, geoteknik, material, TI, dan manajemen konstruksi."},
+        {zh:"樓館與系所依校方配置說明整理；課程摘要連結各系公開課程頁。",en:"Building and department placement follows the university directory; course summaries link to public department pages.",id:"Penempatan gedung dan departemen mengikuti direktori universitas; ringkasan mata kuliah ditautkan ke halaman publik."},
+        {sources:[["校內配置圖文字說明",SRC.config],["化工系大學部課程簡介","https://en.ch.ntust.edu.tw/product-20.html"],["營建系課程與職涯資訊","https://www.ct.ntust.edu.tw/ct/articles/view/733?itemid=170"],["校園配置圖",SRC.map]]}),
+      item("ee","building","EE",815,169,
+        {zh:"電資館 EE",en:"Electrical Engineering Building · EE",id:"Gedung Electrical Engineering · EE"},
+        {zh:"電機、電子與光電相關系所",en:"Electrical, Electronic, and Optoelectronic programs",id:"Program Electrical, Electronic, dan Optoelectronic"},
+        {zh:"電資學院主要教學研究空間。校方配置列有電機工程系、電子工程系與光電工程研究所；課程涉及電路、控制、電力電子、半導體、訊號與光電元件。",en:"A main teaching and research site for electrical and computer science. The university directory lists Electrical Engineering, Electronic Engineering, and the Graduate Institute of Optoelectronic Engineering; topics include circuits, control, power electronics, semiconductors, signals, and photonic devices.",id:"Lokasi utama pengajaran dan riset bidang listrik dan komputasi. Direktori mencantumkan Electrical Engineering, Electronic Engineering, dan Graduate Institute of Optoelectronic Engineering; topik mencakup sirkuit, kontrol, elektronika daya, semikonduktor, sinyal, dan perangkat fotonik."},
+        {zh:"系所與課程配置請以校方目錄及各系最新公告為準。",en:"Check the university directory and department announcements for current placement and courses.",id:"Periksa direktori universitas dan pengumuman departemen untuk penempatan dan mata kuliah terbaru."},
+        {image:IMG.ee,imageAlt:{zh:"電資館大廳舉辦英語永續發展活動的校園實景",en:"Campus event in the EE Building lobby",id:"Acara kampus di lobi EE Building"},photoCredit:{zh:"臺科大官方活動照片",en:"Taiwan Tech official event photo",id:"Foto acara resmi Taiwan Tech"},photoCreditUrl:"https://www.ntust.edu.tw/p/406-1000-144519%2Cr1182.php?Lang=en",sources:[["電資館官方活動照片", "https://www.ntust.edu.tw/p/406-1000-144519%2Cr1182.php?Lang=en"],["校內配置圖文字說明",SRC.config],["電機系研究概況","https://www.ee.ntust.edu.tw/p/412-1027-3259.php?Lang=zh-tw"],["電子系課程分類表","https://ece.ntust.edu.tw/p/412-1017-90.php?Lang=zh-tw"]]}),
+      item("rb","building","RB",689,507,
+        {zh:"綜合研究大樓 RB",en:"Research Building · RB",id:"Gedung Riset · RB"},
+        {zh:"設計學院、建築系、設計系",en:"College of Design; Architecture; Design",id:"College of Design; Architecture; Design"},
+        {zh:"設計與跨領域研究據點。建築課程以設計工作室、建築技術與空間研究為主；設計系方向包含產品、視覺行銷、媒體互動與服務設計。",en:"A site for design and interdisciplinary research. Architecture combines design studios, building technology, and spatial studies; Design covers product, visual communication, media interaction, and service design.",id:"Lokasi desain dan riset lintas bidang. Arsitektur menggabungkan studio desain, teknologi bangunan, dan studi ruang; Design mencakup produk, komunikasi visual, interaksi media, dan desain layanan."},
+        {zh:"建築師執業須符合相關法規與資格；設計職涯方向依個人作品集與專長而異。",en:"Architecture practice requires relevant credentials and legal requirements; design careers depend on portfolio and specialization.",id:"Praktik arsitektur memerlukan kualifikasi dan ketentuan hukum terkait; karier desain bergantung pada portofolio dan spesialisasi."},
+        {sources:[["校內配置圖文字說明",SRC.config],["建築系課程地圖","https://www.ad.ntust.edu.tw/20141024-01/"],["設計系官方網站","https://www.dt.ntust.edu.tw/"],["校方系所課程地圖總表",SRC.courseMap]]}),
+      item("bike-front","mobility","🚲",708,640,
+        {zh:"YouBike 臺科大正門站",en:"YouBike Taiwan Tech Main Gate",id:"YouBike Gerbang Utama Taiwan Tech"},
+        {zh:"基隆路四段 43 號；校門旁",en:"No. 43, Sec. 4, Keelung Road; beside the main gate",id:"No. 43, Sec. 4, Keelung Road; di samping gerbang utama"},
+        {zh:"校園正門旁 YouBike 2.0 站。可借車與可還空位由官方站點資料每分鐘更新。",en:"YouBike 2.0 station beside the campus main gate. Bike and dock counts refresh from the official station feed about once a minute.",id:"Stasiun YouBike 2.0 di gerbang utama kampus. Jumlah sepeda dan slot diperbarui dari umpan resmi sekitar setiap menit."},
+        {zh:"臺北市 YouBike 即時站點 API；地圖位置為校園配置示意。",en:"Taipei YouBike live station feed; map placement is approximate on the campus schematic.",id:"Umpan stasiun langsung YouBike Taipei; posisi pada skema kampus bersifat perkiraan."},
+        {lat:25.01451,lng:121.54142,stationUid:"500101024",hours:{zh:"以 YouBike 官方系統與現場公告為準。",en:"See the official YouBike system and on-site notices.",id:"Lihat sistem resmi YouBike dan pengumuman di lokasi."},sources:[["YouBike 官方站點列表",SRC.youBikeMap],["臺北市即時站點資料",SRC.youBikeFeed],["校園配置圖",SRC.map]]}),
+      item("bike-side","mobility","🚲",218,637,
+        {zh:"YouBike 臺科大側門站",en:"YouBike Taiwan Tech Side Gate",id:"YouBike Gerbang Samping Taiwan Tech"},
+        {zh:"基隆路四段 73 巷與基隆路口",en:"Sec. 4, Keelung Road and Lane 73",id:"Persimpangan Sec. 4 Keelung Road dan Lane 73"},
+        {zh:"臺科大側門附近 YouBike 2.0 站；車位與借還車數量請以官方即時資料為準。",en:"YouBike 2.0 station near the Taiwan Tech side gate. Check the official live feed for bike and dock availability.",id:"Stasiun YouBike 2.0 dekat gerbang samping Taiwan Tech. Periksa umpan resmi untuk ketersediaan sepeda dan slot."},
+        {zh:"臺北市 YouBike 即時站點 API；地圖位置為校園配置示意。",en:"Taipei YouBike live station feed; map placement is approximate on the campus schematic.",id:"Umpan stasiun langsung YouBike Taipei; posisi pada skema kampus bersifat perkiraan."},
+        {lat:25.01295,lng:121.53973,stationUid:"500101025",hours:{zh:"以 YouBike 官方系統與現場公告為準。",en:"See the official YouBike system and on-site notices.",id:"Lihat sistem resmi YouBike dan pengumuman di lokasi."},sources:[["YouBike 官方站點列表",SRC.youBikeMap],["臺北市即時站點資料",SRC.youBikeFeed],["校園配置圖",SRC.map]]}),
+      item("bike-side-lane","mobility","🚲",274,637,
+        {zh:"YouBike 臺科大側門（73 巷）站",en:"YouBike Taiwan Tech Side Gate (Lane 73)",id:"YouBike Gerbang Samping Taiwan Tech (Lane 73)"},
+        {zh:"基隆路四段 75 號旁",en:"Beside No. 75, Sec. 4, Keelung Road",id:"Di samping No. 75, Sec. 4, Keelung Road"},
+        {zh:"校方公布的另一個側門站點，距側門站很近；實際可借還數量依即時資料。",en:"A second published station very close to the side-gate station; availability comes from the live feed.",id:"Stasiun lain yang dipublikasikan sangat dekat dengan gerbang samping; ketersediaan mengikuti umpan langsung."},
+        {zh:"此站與側門站相距很近，請依 YouBike App 顯示的站名辨識。",en:"This station is very close to the side-gate station; use the station name shown in the YouBike app.",id:"Stasiun ini sangat dekat dengan stasiun gerbang samping; cocokkan nama stasiun di aplikasi YouBike."},
+        {lat:25.01291,lng:121.53967,stationUid:"500101266",hours:{zh:"以 YouBike 官方系統與現場公告為準。",en:"See the official YouBike system and on-site notices.",id:"Lihat sistem resmi YouBike dan pengumuman di lokasi."},sources:[["YouBike 官方站點列表",SRC.youBikeMap],["臺北市即時站點資料",SRC.youBikeFeed],["校園配置圖",SRC.map]]}),
+      item("bike-back","mobility","🚲",381,102,
+        {zh:"YouBike 臺科大後門站",en:"YouBike Taiwan Tech Back Gate",id:"YouBike Gerbang Belakang Taiwan Tech"},
+        {zh:"基隆路四段 41 巷 68 弄；帆船大樓旁",en:"Lane 68, Alley 41, Sec. 4, Keelung Road; by the Sail Building",id:"Lane 68, Alley 41, Sec. 4, Keelung Road; dekat Gedung Sail"},
+        {zh:"臺科大後門附近 YouBike 2.0 站；車位與借還車數量請以官方即時資料為準。",en:"YouBike 2.0 station near the Taiwan Tech back gate. Check the official live feed for bike and dock availability.",id:"Stasiun YouBike 2.0 dekat gerbang belakang Taiwan Tech. Periksa umpan resmi untuk ketersediaan sepeda dan slot."},
+        {zh:"臺北市 YouBike 即時站點 API；地圖位置為校園配置示意。",en:"Taipei YouBike live station feed; map placement is approximate on the campus schematic.",id:"Umpan stasiun langsung YouBike Taipei; posisi pada skema kampus bersifat perkiraan."},
+        {lat:25.01182,lng:121.54165,stationUid:"500101027",hours:{zh:"以 YouBike 官方系統與現場公告為準。",en:"See the official YouBike system and on-site notices.",id:"Lihat sistem resmi YouBike dan pengumuman di lokasi."},sources:[["YouBike 官方站點列表",SRC.youBikeMap],["臺北市即時站點資料",SRC.youBikeFeed],["校園配置圖",SRC.map]]})
+    );
+
     const placeById = Object.fromEntries(places.map(function(p){ return [p.id,p]; }));
-    const categories = ["all","building","food","store","dorm","sport","landmark"];
+    const loc = function(zh,en,id){ return {zh:zh,en:en,id:id}; };
+    const program = function(name,courses,careers,url,linkLabel){ return {name:name,courses:courses,careers:careers,url:url,linkLabel:linkLabel}; };
+    const academic = function(programs,note){ return {programs:programs,note:note || loc("課程與職涯資訊請以系所最新公告為準。","Check the department for current curriculum and career information.","Periksa informasi kurikulum dan karier terbaru dari departemen.")}; };
+
+    placeById.management.academic = academic([
+      program(loc("企業管理系（企管）","Business Administration","Business Administration"),loc("策略、組織、人力資源、行銷、財務會計與商業資料分析。","Strategy, organizations, human resources, marketing, finance and accounting, and business analytics.","Strategi, organisasi, SDM, pemasaran, keuangan dan akuntansi, serta analisis bisnis."),loc("營運與行銷、產品／專案管理、人資、商業顧問與創業。","Operations and marketing, product or project management, HR, business consulting, and entrepreneurship.","Operasi dan pemasaran, manajemen produk atau proyek, SDM, konsultasi bisnis, dan wirausaha."),"https://ba.ntust.edu.tw/p/412-1098-10356.php?Lang=zh-tw",loc("企管教學目標與課程 ↗","BA teaching goals and courses ↗","Tujuan dan kuliah BA ↗")),
+      program(loc("工業管理系（工管）","Industrial Management","Industrial Management"),loc("作業研究、統計、品質、生產作業、人因、供應鏈與智慧營運。","Operations research, statistics, quality, production and operations, ergonomics, supply chains, and smart operations.","Riset operasi, statistik, mutu, produksi dan operasi, ergonomi, rantai pasok, dan operasi cerdas."),loc("工業工程、生產與品保、製程改善、供應鏈、營運分析及專案管理。","Industrial engineering, production and quality, process improvement, supply chain, operations analytics, and project management.","Teknik industri, produksi dan mutu, perbaikan proses, rantai pasok, analitik operasi, dan manajemen proyek."),"https://www.im.ntust.edu.tw/p/412-1014-197.php?Lang=zh-tw",loc("工管課程規劃與職涯 ↗","IM curriculum and careers ↗","Kurikulum dan karier IM ↗")),
+      program(loc("資訊管理系（資管）","Information Management","Information Management"),loc("程式、資料庫、資訊安全、軟體工程、企業系統與決策分析。","Programming, databases, information security, software engineering, enterprise systems, and decision analytics.","Pemrograman, basis data, keamanan informasi, rekayasa perangkat lunak, sistem perusahaan, dan analisis keputusan."),loc("系統分析、資訊／軟體管理、商業資料分析、資安及企業系統顧問。","Systems analysis, information or software management, business analytics, cybersecurity, and enterprise-systems consulting.","Analisis sistem, manajemen informasi atau perangkat lunak, analitik bisnis, keamanan siber, dan konsultasi sistem perusahaan."),"https://www.cs.ntust.edu.tw/p/412-1102-11460.php?Lang=zh-tw",loc("資管大學部課程 ↗","IM undergraduate program ↗","Program sarjana IM ↗"))
+    ]);
+    placeById.t1.academic = academic([
+      program(loc("自動化及控制研究所","Graduate Institute of Automation and Control","Graduate Institute of Automation and Control"),loc("控制、機電整合、機器人、感測、自動化與智慧製造。","Control, mechatronics, robotics, sensing, automation, and smart manufacturing.","Kontrol, mekatronika, robotika, sensor, otomasi, dan manufaktur cerdas."),loc("自動化／機器人、控制系統、設備整合、智慧製造及研發。","Automation or robotics, control systems, equipment integration, smart manufacturing, and R&D.","Otomasi atau robotika, sistem kontrol, integrasi peralatan, manufaktur cerdas, dan R&D."),"https://academic.ntust.edu.tw/p/404-1048-78991.php?Lang=zh-tw",loc("系所課程地圖總表 ↗","Department curriculum directory ↗","Direktori kurikulum departemen ↗"))
+    ]);
+    placeById.e1.academic = academic([
+      program(loc("機械工程系","Mechanical Engineering","Mechanical Engineering"),loc("機械設計、精密製造、熱流、控制、材料與機電整合。","Mechanical design, precision manufacturing, thermal-fluid science, control, materials, and mechatronics.","Desain mekanik, manufaktur presisi, termofluida, kontrol, material, dan mekatronika."),loc("機械設計與製造、設備／製程、機電整合、車輛、能源及研發。","Mechanical design and manufacturing, equipment and processes, mechatronics, vehicles, energy, and R&D.","Desain dan manufaktur mekanik, peralatan dan proses, mekatronika, kendaraan, energi, dan R&D."),"https://www.me.ntust.edu.tw/p/412-1005-2178.php?Lang=zh-tw",loc("機械系領域與特色 ↗","Mechanical Engineering fields ↗","Bidang Mechanical Engineering ↗")),
+      program(loc("材料科學與工程系","Materials Science and Engineering","Materials Science and Engineering"),loc("半導體、金屬／陶瓷、有機高分子、薄膜、能源及生醫材料。","Semiconductors, metals and ceramics, polymers, thin films, energy, and biomaterials.","Semikonduktor, logam dan keramik, polimer, film tipis, energi, dan biomaterial."),loc("半導體與電子材料、材料製程、檢測分析、能源／生醫材料研發及品質工程。","Semiconductor and electronic materials, materials processing, testing and analysis, energy or biomedical materials R&D, and quality engineering.","Material semikonduktor dan elektronik, proses material, pengujian dan analisis, R&D material energi atau biomedis, dan rekayasa mutu."),"https://mse.ntust.edu.tw/p/412-1019-257.php?Lang=zh-tw",loc("材料系研究與課程方向 ↗","Materials research and courses ↗","Riset dan kuliah material ↗"))
+    ]);
+    placeById.e2.academic = academic([
+      program(loc("化學工程系","Chemical Engineering","Chemical Engineering"),loc("物質與能量衡算、熱力學、反應工程、輸送現象、製程設計、半導體與生化工程。","Material and energy balances, thermodynamics, reaction engineering, transport phenomena, process design, semiconductors, and biochemical engineering.","Neraca material dan energi, termodinamika, rekayasa reaksi, fenomena transport, desain proses, semikonduktor, dan biokimia."),loc("半導體、化工製程、能源、材料、食品／生技與製程研發。","Semiconductors, chemical processes, energy, materials, food or biotech, and process R&D.","Semikonduktor, proses kimia, energi, material, pangan atau bioteknologi, dan R&D proses."),"https://en.ch.ntust.edu.tw/product-20.html",loc("化工大學部介紹 ↗","Chemical Engineering program ↗","Program Chemical Engineering ↗")),
+      program(loc("營建工程系","Civil and Construction Engineering","Civil and Construction Engineering"),loc("結構、大地、營建材料、資訊科技、工程管理與實務專題。","Structures, geotechnical engineering, construction materials, information technology, construction management, and projects.","Struktur, geoteknik, material konstruksi, teknologi informasi, manajemen konstruksi, dan proyek."),loc("土木／營建工程、結構與大地工程、工程顧問、營建管理及公共工程。","Civil and construction engineering, structural or geotechnical work, consulting, construction management, and public works.","Teknik sipil dan konstruksi, struktur atau geoteknik, konsultasi, manajemen konstruksi, dan pekerjaan umum."),"https://www.ct.ntust.edu.tw/ct/articles/view/733?itemid=170",loc("營建課程與系所資訊 ↗","Civil and construction courses ↗","Kuliah sipil dan konstruksi ↗"))
+    ]);
+    placeById.ee.academic = academic([
+      program(loc("電機工程系","Electrical Engineering","Electrical Engineering"),loc("電路、電力電子、電機機械、控制、通訊、訊號與嵌入式系統。","Circuits, power electronics, electrical machines, control, communications, signals, and embedded systems.","Sirkuit, elektronika daya, mesin listrik, kontrol, komunikasi, sinyal, dan sistem tertanam."),loc("半導體／電子、電力與能源、控制、自動化、通訊及系統研發。","Semiconductor or electronics, power and energy, control, automation, communications, and systems R&D.","Semikonduktor atau elektronik, tenaga dan energi, kontrol, otomasi, komunikasi, dan R&D sistem."),"https://www.ee.ntust.edu.tw/p/412-1027-3259.php?Lang=zh-tw",loc("電機系研究領域 ↗","EE research areas ↗","Bidang riset EE ↗")),
+      program(loc("電子工程系","Electronic Engineering","Electronic Engineering"),loc("半導體元件與製程、積體電路、訊號處理、通訊與電子系統。","Semiconductor devices and processes, integrated circuits, signal processing, communications, and electronic systems.","Perangkat dan proses semikonduktor, sirkuit terpadu, pemrosesan sinyal, komunikasi, dan sistem elektronik."),loc("半導體／IC設計與製程、電子系統、通訊及光電相關研發。","Semiconductor or IC design and processes, electronic systems, communications, and optoelectronic R&D.","Desain dan proses semikonduktor atau IC, sistem elektronik, komunikasi, dan R&D optoelektronik."),"https://ece.ntust.edu.tw/p/412-1017-90.php?Lang=zh-tw",loc("電子系課程分類表 ↗","Electronic Engineering course areas ↗","Bidang kuliah Electronic Engineering ↗")),
+      program(loc("光電工程研究所","Graduate Institute of Optoelectronic Engineering","Graduate Institute of Optoelectronic Engineering"),loc("光學、光電元件、雷射、顯示、半導體光電與生醫光電。","Optics, photonic devices, lasers, displays, semiconductor optoelectronics, and biophotonics.","Optik, perangkat fotonik, laser, display, optoelektronika semikonduktor, dan biofotonik."),loc("光電與半導體研發、光學系統、顯示科技及感測應用。","Optoelectronics and semiconductor R&D, optical systems, display technology, and sensing applications.","R&D optoelektronika dan semikonduktor, sistem optik, teknologi display, dan aplikasi sensor."),"https://academic.ntust.edu.tw/p/404-1048-78991.php?Lang=zh-tw",loc("系所課程地圖總表 ↗","Department curriculum directory ↗","Direktori kurikulum departemen ↗"))
+    ]);
+    placeById.t2.academic = academic([
+      program(loc("電資學院院部／跨系修課","College of Electrical Engineering and Computer Science","College of Electrical Engineering and Computer Science"),loc("跨電機、電子、資訊工程與光電等領域；可從電路、程式、訊號、控制、資料與系統課程建立基礎。","An interdisciplinary college spanning electrical, electronic, computer science, and optoelectronic fields, with courses in circuits, programming, signals, control, data, and systems.","Kolese lintas bidang listrik, elektronik, ilmu komputer, dan optoelektronik, dengan kuliah sirkuit, pemrograman, sinyal, kontrol, data, dan sistem."),loc("軟硬體工程、半導體與電子、電力與控制、通訊、軟體與資料相關工作；依實際主修方向而異。","Hardware and software engineering, semiconductors and electronics, power and control, communications, software, and data roles; outcomes depend on the chosen major.","Rekayasa perangkat keras dan lunak, semikonduktor dan elektronik, tenaga dan kontrol, komunikasi, perangkat lunak, dan data; arah bergantung pada jurusan."),SRC.courseMap,loc("校方各系課程地圖 ↗","University department curriculum maps ↗","Peta kurikulum departemen ↗"))
+    ]);
+    placeById.rb.academic = academic([
+      program(loc("建築系","Architecture","Architecture"),loc("建築設計工作室、空間與都市、建築技術、結構、歷史與環境設計。","Architecture studios, spatial and urban studies, building technology, structures, history, and environmental design.","Studio arsitektur, studi ruang dan kota, teknologi bangunan, struktur, sejarah, dan desain lingkungan."),loc("建築與空間設計、都市與室內規劃、BIM／建築技術；建築師執業須符合資格規定。","Architecture and spatial design, urban or interior planning, BIM and building technology; architect practice requires credentials.","Desain arsitektur dan ruang, perencanaan kota atau interior, BIM dan teknologi bangunan; praktik arsitek memerlukan kualifikasi."),"https://www.ad.ntust.edu.tw/20141024-01/",loc("建築系課程地圖 ↗","Architecture curriculum maps ↗","Peta kurikulum Architecture ↗")),
+      program(loc("設計系","Design","Design"),loc("產品設計、視覺行銷、媒體互動、服務設計與設計管理。","Product design, visual communication, media interaction, service design, and design management.","Desain produk, komunikasi visual, interaksi media, desain layanan, dan manajemen desain."),loc("產品／工業設計、UI／UX與互動、視覺與品牌、服務設計及設計專案管理。","Product or industrial design, UI/UX and interaction, visual and brand design, service design, and design project management.","Desain produk atau industri, UI/UX dan interaksi, visual dan merek, desain layanan, serta manajemen proyek desain."),"https://www.dt.ntust.edu.tw/",loc("設計系官方網站與課程 ↗","Design department courses ↗","Kuliah departemen Design ↗"))
+    ]);
+    placeById.t4.academic = academic([
+      program(loc("資訊工程系（資工）","Computer Science and Information Engineering","Computer Science and Information Engineering"),loc("程式設計、資料結構、演算法、作業系統、資料庫、網路、AI與資訊安全。","Programming, data structures, algorithms, operating systems, databases, networks, AI, and information security.","Pemrograman, struktur data, algoritma, sistem operasi, basis data, jaringan, AI, dan keamanan informasi."),loc("軟體工程、AI／資料、網路與雲端、資安、嵌入式系統及研究進修。","Software engineering, AI and data, networks and cloud, cybersecurity, embedded systems, and graduate study.","Rekayasa perangkat lunak, AI dan data, jaringan dan cloud, keamanan siber, sistem tertanam, dan studi lanjut."),"https://www.csie.ntust.edu.tw/p/412-1038-10472.php?Lang=en",loc("資工系大學部課程 ↗","CSIE undergraduate curriculum ↗","Kurikulum sarjana CSIE ↗")),
+      program(loc("應用外語系","Applied Foreign Languages","Applied Foreign Languages"),loc("英語教學、口筆譯、專業英語溝通、跨文化與商務溝通。","English teaching, interpreting and translation, professional English communication, intercultural and business communication.","Pengajaran bahasa Inggris, interpretasi dan penerjemahan, komunikasi profesional, lintas budaya dan bisnis."),loc("翻譯／在地化、國際行銷與溝通、語言教學、內容編輯及跨國企業職務。","Translation and localization, international marketing and communications, language teaching, content editing, and global business roles.","Penerjemahan dan lokalisasi, pemasaran dan komunikasi internasional, pengajaran bahasa, penyuntingan konten, dan peran bisnis global."),"https://afl.ntust.edu.tw/",loc("應外系課程與職涯專區 ↗","AFL courses and careers ↗","Kuliah dan karier AFL ↗")),
+      program(loc("數位學習與教育研究所","Graduate Institute of Digital Learning and Education","Graduate Institute of Digital Learning and Education"),loc("數位教材、學習科技、教學設計、教育資料與學習成效。","Digital learning materials, learning technologies, instructional design, education data, and learning outcomes.","Materi belajar digital, teknologi pembelajaran, desain instruksional, data pendidikan, dan hasil belajar."),loc("數位學習／教育科技、教學設計、企業訓練、學習產品與教育研究。","Digital learning and edtech, instructional design, corporate training, learning products, and education research.","Pembelajaran digital dan edtech, desain instruksional, pelatihan perusahaan, produk pembelajaran, dan riset pendidikan."),SRC.courseMap,loc("校方課程地圖入口 ↗","University curriculum map directory ↗","Direktori peta kurikulum ↗"))
+    ]);
+    placeById.tr.academic = academic([
+      program(loc("生物醫學工程與應用科技","Biomedical Engineering and Applied Technology","Biomedical Engineering and Applied Technology"),loc("工程與生命科學整合、醫療器材、生醫訊號、材料與跨域實作。","Engineering and life-science integration, medical devices, biomedical signals, materials, and applied projects.","Integrasi teknik dan ilmu hayati, perangkat medis, sinyal biomedis, material, dan proyek terapan."),loc("生醫／醫材研發、醫療器材法規與品質、應用研究及跨域工程。","Biomedical and medical-device R&D, device regulation and quality, applied research, and interdisciplinary engineering.","R&D biomedis dan alat kesehatan, regulasi dan mutu alat, riset terapan, dan teknik lintas bidang."),SRC.courseMap,loc("校方系所課程地圖總表 ↗","University curriculum map directory ↗","Direktori peta kurikulum ↗")),
+      program(loc("科技管理、專利與應用科技學程","Technology Management, Patent Studies, and Applied Technology","Technology Management, Patent Studies, and Applied Technology"),loc("科技創新與管理、智財與專利、應用科學、跨域專題及產業實務。","Technology innovation and management, intellectual property and patents, applied science, interdisciplinary projects, and industry practice.","Inovasi dan manajemen teknologi, kekayaan intelektual dan paten, sains terapan, proyek lintas bidang, dan praktik industri."),loc("科技／產品管理、智財與專利分析、技術移轉、研發專案與研究進修。","Technology or product management, IP and patent analysis, technology transfer, R&D projects, and graduate study.","Manajemen teknologi atau produk, analisis KI dan paten, transfer teknologi, proyek R&D, dan studi lanjut."),SRC.courseMap,loc("校方系所課程地圖總表 ↗","University curriculum map directory ↗","Direktori peta kurikulum ↗"))
+    ]);
+    placeById.t3.academic = academic([],loc("校方配置說明在 T3 列出總務處保管組與檔案室，未列系所課程單位。","The university directory lists General Affairs storage and archives at T3, not an academic department.","Direktori universitas mencantumkan unit penyimpanan dan arsip General Affairs di T3, bukan departemen akademik."));
+
+    placeById.caf1.menu = {photo:IMG.caf1,photoAlt:loc("第一學生餐廳實景照片；菜單價目列於旁","First Student Cafeteria photo; menu prices are listed beside it","Foto Kantin Mahasiswa Pertama; harga menu tercantum di sampingnya"),items:[
+      {name:loc("舒肥雞胸飯","Sous-vide chicken breast rice","Nasi dada ayam sous-vide"),price:loc("校內 NT$100 / 一般 NT$115","NT$100 campus / NT$115 public","NT$100 kampus / NT$115 umum")},
+      {name:loc("韓式豬肉拌飯","Korean pork bibimbap","Bibimbap babi Korea"),price:loc("校內 NT$80 / 一般 NT$90","NT$80 campus / NT$90 public","NT$80 kampus / NT$90 umum")},
+      {name:loc("傻瓜大乾麵","Large dry noodles","Mi kering porsi besar"),price:loc("校內 NT$50 / 一般 NT$60","NT$50 campus / NT$60 public","NT$50 kampus / NT$60 umum")},
+      {name:loc("細冬粉（滷味）","Vermicelli (braised snacks)","Bihun (makanan rebus berbumbu)"),price:loc("校內 NT$15 / 一般 NT$20","NT$15 campus / NT$20 public","NT$15 kampus / NT$20 umum")}
+    ],note:loc("上列為 2026/08/05 公開資料集的示例；資料集共 276 個品項、9 家店，完整價目請開啟菜單。校內價與一般價不同。","Examples from the public dataset updated 2026-08-05; it contains 276 items from 9 vendors. Open the full menu for all prices. Campus and public prices differ.","Contoh dari dataset publik 2026-08-05; berisi 276 item dari 9 toko. Buka menu lengkap untuk semua harga. Harga kampus dan umum berbeda."),links:[[loc("完整 276 項菜單／開放資料","Full 276-item menu and open data","Menu lengkap 276 item dan data terbuka"),SRC.foodMenu]]};
+    placeById.baozi.menu = {photo:IMG.baozi,photoAlt:loc("包子商行公開照片；菜單價目列於旁","Public photo of the steamed-bun shop; menu prices are listed beside it","Foto publik toko baozi; harga menu tercantum di sampingnya"),items:[
+      {name:loc("原味肉包","Traditional pork bun","Bao daging babi"),price:loc("校內 NT$32 / 一般 NT$35","NT$32 campus / NT$35 public","NT$32 kampus / NT$35 umum")},
+      {name:loc("蛋黃肉包","Pork bun with salted egg yolk","Bao babi dengan kuning telur asin"),price:loc("校內 NT$36 / 一般 NT$40","NT$36 campus / NT$40 public","NT$36 kampus / NT$40 umum")},
+      {name:loc("香菇蔬菜包","Mushroom and vegetable bun","Bao jamur dan sayur"),price:loc("校內 NT$32 / 一般 NT$35","NT$32 campus / NT$35 public","NT$32 kampus / NT$35 umum")},
+      {name:loc("雞肉起司包","Chicken and cheese bun","Bao ayam dan keju"),price:loc("校內 NT$32 / 一般 NT$35","NT$32 campus / NT$35 public","NT$32 kampus / NT$35 umum")}
+    ],note:loc("價格取自 2026/08/05 公開餐飲資料；實際以店內菜單為準。","Prices are from public dining data updated 2026-08-05; confirm the current shop menu.","Harga berasal dari data kantin publik 2026-08-05; konfirmasi menu terbaru di toko."),links:[[loc("包子商行完整資料","Full steamed-bun listing","Info lengkap toko baozi"),SRC.foodMenu]]};
+    placeById.caf3.menu = {photo:IMG.caf3,photoAlt:loc("第三學生餐廳實景照片；品項價目列於旁","Third Student Cafeteria photo; menu prices are listed beside it","Foto Kantin Mahasiswa Ketiga; harga menu tercantum di sampingnya"),items:[
+      {name:loc("白飯","White rice","Nasi putih"),price:"NT$10"},
+      {name:loc("炒飯","Fried rice","Nasi goreng"),price:"NT$20"},
+      {name:loc("炒麵","Fried noodles","Mi goreng"),price:"NT$20"},
+      {name:loc("藝素佳：一飯四菜","Yi Su Jia: rice with four sides","Yi Su Jia: nasi dengan empat lauk"),price:loc("2025 公開貼文：NT$50","2025 public post: NT$50","Unggahan publik 2025: NT$50")}
+    ],note:loc("前 3 項取自公開素食自助餐菜單頁；一飯四菜為 2025 公開貼文價目，均非即時保證價。","The first three items are from a public vegetarian-buffet menu page; the rice-and-four-sides price is from a 2025 public post. These are not live guaranteed prices.","Tiga item pertama berasal dari halaman menu prasmanan vegetarian publik; harga nasi dan empat lauk berasal dari unggahan publik 2025. Harga bukan jaminan terkini."),links:[[loc("第三餐廳素食菜單參考","Third cafeteria vegetarian menu reference","Referensi menu vegetarian kantin ketiga"),SRC.caf3Menu],[loc("藝素佳 2025 公開價目貼文","Yi Su Jia public 2025 price post","Unggahan harga publik Yi Su Jia 2025"),"https://cn.linkedin.com/posts/hanyu-chen-ios_%E5%8F%B0%E7%A7%91%E5%A4%A7%E7%AC%AC%E4%B8%89%E5%AD%B8%E7%94%9F%E9%A4%90%E5%BB%B3%E8%97%9D%E7%B4%A0%E4%BD%B31%E9%A3%AF4%E8%8F%9C%E5%8F%AA%E8%A6%8150%E5%85%83-activity-7311197386221961218-T7ZP"]]};
+    placeById.family.menu = {photo:IMG.familyDish,photoAlt:loc("全家官方巴東牛肉飯商品照片","Official FamilyMart rendang beef rice photo","Foto resmi nasi rendang FamilyMart"),items:[
+      {name:loc("巴東牛肉飯","Rendang beef rice","Nasi daging rendang"),price:"NT$109"},
+      {name:loc("椒鹽炸雙饗便當","Salt-and-pepper double-fried bento","Bento goreng ganda garam dan lada"),price:"NT$109"},
+      {name:loc("果香甘口咖哩雞肉飯","Mild fruit curry chicken rice","Nasi ayam kari buah ringan"),price:"NT$89"},
+      {name:loc("炸豬排香料咖哩起司飯卷","Pork katsu curry-cheese rice roll","Nasi gulung kari keju katsu babi"),price:"NT$65"}
+    ],note:loc("品項與價格取自全家官方鮮食頁面；分店供應與促銷可能不同。","Items and prices are from FamilyMart’s official fresh-food page; branch stock and promotions vary.","Item dan harga berasal dari halaman makanan segar resmi FamilyMart; stok cabang dan promosi dapat berbeda."),links:[[loc("全家官方鮮食菜單","FamilyMart official fresh-food menu","Menu makanan segar resmi FamilyMart"),SRC.familyMenu]]};
+    placeById.seven.menu = {photo:IMG.stores,photoAlt:loc("學生活動中心 7-ELEVEN 店面位置照片","7-ELEVEN location photo at the Student Center","Foto lokasi 7-ELEVEN di Student Center"),items:[
+      {name:loc("極饗－四川風味麻辣豆腐飯","Sichuan-style spicy tofu rice","Nasi tahu pedas gaya Sichuan"),price:"NT$79"},
+      {name:loc("一鍋燒－滑蛋嫩雞親子丼","Soft-egg chicken oyakodon","Oyakodon ayam telur lembut"),price:"NT$89"},
+      {name:loc("極饗－麻油豬肉飯","Sesame-oil pork rice","Nasi babi minyak wijen"),price:"NT$89"},
+      {name:loc("增雞蛋白餐","High-protein chicken meal","Menu ayam tinggi protein"),price:"NT$99"}
+    ],note:loc("品項與價格取自 7-ELEVEN 官方米食頁；實際上架、價格依門市為準。","Items and prices are from 7-ELEVEN’s official rice menu; availability and prices vary by store.","Item dan harga berasal dari menu nasi resmi 7-ELEVEN; ketersediaan dan harga berbeda menurut toko."),links:[[loc("7-ELEVEN 官方米食菜單","7-ELEVEN official rice menu","Menu nasi resmi 7-ELEVEN"),SRC.sevenMenu]]};
+    placeById.hilife.menu = {photo:IMG.hilifeDeal,photoAlt:loc("萊爾富官方 Hi-L 月亮蝦餅優惠商品圖","Official Hi-Life Hi-L moon shrimp-cake promotion photo","Foto promo Hi-Life Hi-L moon shrimp cake resmi"),items:[
+      {name:loc("Hi-L 月亮蝦餅 6 件組","Hi-L moon shrimp cakes, 6-pack","Hi-L moon shrimp cake, paket 6"),price:loc("NT$210（活動至 2027/01/05）","NT$210 (offer through 2027-01-05)","NT$210 (promo sampai 2027-01-05)")},
+      {name:loc("HI-L 蒔蔬炒飯 6 件組","HI-L vegetable fried rice, 6-pack","Nasi goreng sayur HI-L, paket 6"),price:loc("NT$354（活動至 2027/01/05）","NT$354 (offer through 2027-01-05)","NT$354 (promo sampai 2027-01-05)")}
+    ],note:loc("以上為萊爾富官方線上送禮頁目前列示的組合優惠，不代表單件價或分店常態菜單。","These are current bundle offers on Hi-Life’s official online gift page, not single-item prices or a permanent branch menu.","Ini adalah promo paket pada halaman hadiah daring resmi Hi-Life, bukan harga satuan atau menu tetap cabang."),links:[[loc("萊爾富官方商品與優惠","Hi-Life official products and offers","Produk dan promo resmi Hi-Life"),SRC.hilifeMenu]]};
+    placeById.kirabase.menu = {photo:IMG.kirabase,photoAlt:loc("KIRABASE 台科店主題活動期間的店內照片","KIRABASE Taiwan Tech interior during a themed event","Foto interior KIRABASE Taiwan Tech saat acara tema"),items:[],note:loc("未找到可核實的固定完整菜單；線上預約頁目前沒有列出品項。餐點與價格可能隨主題活動更換，請以預約／店內菜單為準。","No verifiable permanent full menu was found; the booking page currently lists no items. Food and prices may change by themed event; use the current booking or in-store menu.","Menu lengkap tetap belum dapat diverifikasi; halaman reservasi saat ini tidak mencantumkan item. Makanan dan harga dapat berubah menurut acara tema; lihat menu reservasi atau di toko."),links:[[loc("KIRABASE 官方據點","KIRABASE official stores","Lokasi resmi KIRABASE"),SRC.kirabase],[loc("台科店線上預約與時段","NTUST store booking and hours","Reservasi dan jam toko NTUST"),SRC.kirabaseBooking]]};
+    placeById.louisa.menu = {photo:IMG.louisaDish,photoAlt:loc("路易莎官方抹茶風味拿鐵商品照片","Official Louisa matcha latte product photo","Foto produk matcha latte resmi Louisa"),items:[
+      {name:loc("美式黑咖啡（M／L）","Americano (M/L)","Americano (M/L)"),price:loc("NT$60 / NT$75","NT$60 / NT$75","NT$60 / NT$75")},
+      {name:loc("咖啡拿鐵（M／L）","Coffee latte (M/L)","Coffee latte (M/L)"),price:loc("NT$80 / NT$100","NT$80 / NT$100","NT$80 / NT$100")},
+      {name:loc("卡布奇諾（M／L）","Cappuccino (M/L)","Cappuccino (M/L)"),price:loc("NT$80 / NT$100","NT$80 / NT$100","NT$80 / NT$100")},
+      {name:loc("抹茶風味拿鐵（M／L）","Matcha latte (M/L)","Matcha latte (M/L)"),price:loc("NT$95 / NT$115","NT$95 / NT$115","NT$95 / NT$115")}
+    ],note:loc("路易莎官方商品頁標示為參考價，實際販售依門市；飲品尺寸順序為 M／L。","Louisa’s official product page says listed prices are for reference; actual sales vary by store. Sizes are M/L.","Halaman produk resmi Louisa menyatakan harga hanya referensi; penjualan aktual berbeda menurut toko. Ukuran berurutan M/L."),links:[[loc("路易莎官方菜單","Louisa official menu","Menu resmi Louisa"),SRC.louisaMenu],[loc("路易莎門市查詢","Louisa store locator","Pencari toko Louisa"),"https://www.louisacoffee.co/visit"]]};
+    placeById.mos.menu = {photo:IMG.mosDish,photoAlt:loc("摩斯漢堡官方摘鮮綠元氣摩力堡照片","Official MOS Green Power burger photo","Foto burger Green Power resmi MOS"),items:[
+      {name:loc("摘鮮綠元氣摩力堡","Green Power burger","Burger Green Power"),price:"NT$120"},
+      {name:loc("燒肉珍珠堡（牛）","Yakiniku rice burger (beef)","Burger nasi yakiniku (sapi)"),price:"NT$75"},
+      {name:loc("摩斯熱狗堡","MOS hot dog","Hot dog MOS"),price:"NT$55"}
+    ],note:loc("摩斯官網菜單列示主餐價；主餐 10:30 後供應，品項與價格依門市為準。","Prices are from MOS’s official menu; main dishes start at 10:30, and items or prices may vary by store.","Harga berasal dari menu resmi MOS; hidangan utama tersedia setelah 10.30, dan item atau harga dapat berbeda menurut toko."),links:[[loc("摩斯官方菜單","MOS official menu","Menu resmi MOS"),SRC.mosMenu],[loc("摩斯台科店資訊","MOS Taiwan Tech branch listing","Info cabang MOS Taiwan Tech"),"https://tw.openrice.com/zh/taipei/r-%E6%91%A9%E6%96%AF%E6%BC%A2%E5%A0%A1-%E5%8F%B0%E7%A7%91%E5%A4%A7%E5%BA%97-%E5%A4%A7%E5%AE%89%E5%8D%80-%E6%97%A5%E6%9C%AC%E8%8F%9C-%E8%8C%B6%E9%A1%9E%E9%A3%B2%E5%93%81-r247851"]]};
+
+    placeById.kirabase.hours = loc("線上預約頁列每日 10:00–21:30；另一商家資訊列平日 11:00–16:00、週末休，來源不一致，出發前請確認。","Booking page lists daily 10:00–21:30; another business listing says weekdays 11:00–16:00 and closed weekends. Sources differ; confirm before visiting.","Halaman reservasi mencantumkan 10.00–21.30 setiap hari; listing bisnis lain mencantumkan hari kerja 11.00–16.00 dan tutup akhir pekan. Sumber berbeda; konfirmasi sebelum berkunjung.");
+    placeById.kirabase.hoursType = "missing";
+    placeById.kirabase.sources.push(["KIRABASE 台科店另一公開營業資訊",SRC.kirabaseHours]);
+    placeById.louisa.hours = loc("校方 2024 清單：07:00–19:00；2025 分店公開資料：07:00–21:00，時段不同，請向店家確認。","University 2024 listing: 07:00–19:00; 2025 branch listing: 07:00–21:00. Hours differ; confirm with the store.","Daftar universitas 2024: 07.00–19.00; listing cabang 2025: 07.00–21.00. Jam berbeda; konfirmasi ke toko.");
+    placeById.louisa.hoursType = "missing";
+    placeById.louisa.sources.push(["路易莎分店公開資訊（2025）",SRC.louisaBranchHours]);
+    placeById.mos.hours = loc("校方 2024 清單：07:00–22:00；OpenRice 近期分店頁：08:00–19:00，來源時段不同，請確認。","University 2024 listing: 07:00–22:00; recent OpenRice branch page: 08:00–19:00. Hours differ; confirm.","Daftar universitas 2024: 07.00–22.00; halaman cabang OpenRice terbaru: 08.00–19.00. Jam berbeda; konfirmasi.");
+    placeById.mos.hoursType = "missing";
+    placeById.hilife.hours = loc("學務處餐廳頁列 24 小時；校方 2024 商店清單列 07:00–03:00，來源不一致，請以宿舍門市公告為準。","Student Affairs lists 24 hours; a 2024 university vendor list says 07:00–03:00. Sources differ; follow the dorm branch notice.","Student Affairs mencantumkan 24 jam; daftar toko universitas 2024 mencantumkan 07.00–03.00. Sumber berbeda; ikuti pengumuman cabang asrama.");
+    placeById.hilife.hoursType = "missing";
+
+    const categories = ["all","building","food","store","dorm","sport","landmark","mobility"];
     let currentLang = "zh";
     let activeCategory = "all";
     let searchQuery = "";
@@ -771,6 +993,43 @@
       });
     }
     function tr(key) { return TXT[currentLang][key] || TXT.zh[key] || ""; }
+    function liveBikeText(place) {
+      const data = place && place.liveBikeData;
+      if (!data) return tr("bikeUnavailable");
+      const stamp = data.srcUpdateTime ? new Date(data.srcUpdateTime).toLocaleTimeString(currentLang === "zh" ? "zh-TW" : (currentLang === "id" ? "id-ID" : "en-US"), {hour:"2-digit",minute:"2-digit"}) : "";
+      return tr("bikeRent") + " " + data.availableRent + " · " + tr("bikeReturn") + " " + data.availableReturn + (stamp ? " · " + tr("bikeUpdated") + " " + stamp : "");
+    }
+    function renderMenuSection(place) {
+      if (!place.menu) return "";
+      const menu = place.menu;
+      const photo = menu.photo || place.image || "";
+      const photoAlt = textFor(menu.photoAlt) || textFor(place.imageAlt) || textFor(place.name);
+      const imageHtml = photo ? '<img class="menu-photo" src="' + escapeHtml(photo) + '" alt="' + escapeHtml(photoAlt) + '" loading="lazy">' : "";
+      const rows = (menu.items || []).map(function(row) {
+        return '<li class="menu-item"><span>' + escapeHtml(textFor(row.name)) + '</span><span class="menu-price">' + escapeHtml(textFor(row.price)) + '</span></li>';
+      }).join("");
+      const links = (menu.links || []).map(function(link) {
+        return '<a class="source-link" href="' + escapeHtml(link[1]) + '" target="_blank" rel="noopener">' + escapeHtml(textFor(link[0])) + '</a>';
+      }).join("");
+      const list = rows ? '<ul class="menu-items">' + rows + '</ul>' : '<p class="menu-note">' + escapeHtml(tr("menuNoPrices")) + '</p>';
+      const note = textFor(menu.note) ? '<p class="menu-note">' + escapeHtml(textFor(menu.note)) + '</p>' : "";
+      return '<section class="detail-section menu-section"><h3 class="section-title">' + escapeHtml(tr("menuTitle")) + '</h3>' +
+        '<p class="section-kicker">' + escapeHtml(tr("menuDisclaimer")) + '</p>' +
+        '<div class="menu-card">' + imageHtml + '<div class="menu-copy">' + list +
+        (links ? '<div class="menu-links">' + links + '</div>' : "") + note + '</div></div></section>';
+    }
+    function renderAcademicSection(place) {
+      if (!place.academic) return "";
+      const entries = (place.academic.programs || []).map(function(entry) {
+        const link = entry.url ? '<a class="program-link" href="' + escapeHtml(entry.url) + '" target="_blank" rel="noopener">' + escapeHtml(textFor(entry.linkLabel) || tr("currentSource")) + '</a>' : "";
+        return '<article class="program-card"><h4>' + escapeHtml(textFor(entry.name)) + '</h4>' +
+          '<p><strong>' + escapeHtml(tr("courseAreas")) + ':</strong> ' + escapeHtml(textFor(entry.courses)) + '</p>' +
+          '<p><strong>' + escapeHtml(tr("careerPaths")) + ':</strong> ' + escapeHtml(textFor(entry.careers)) + '</p>' + link + '</article>';
+      }).join("");
+      const note = textFor(place.academic.note) ? '<p class="section-kicker">' + escapeHtml(textFor(place.academic.note)) + '</p>' : "";
+      return '<section class="detail-section academic-section"><h3 class="section-title">' + escapeHtml(tr("academicTitle")) + '</h3>' + note +
+        (entries ? '<div class="academic-list">' + entries + '</div>' : "") + '</section>';
+    }
     function setLanguage(language) {
       currentLang = language;
       document.documentElement.lang = language === "zh" ? "zh-Hant" : (language === "id" ? "id" : "en");
@@ -793,12 +1052,15 @@
     }
     function matchesSearch(place) {
       if (!searchQuery) return true;
-      const haystack = [
+      const terms = [
         place.id, place.kind, place.name.zh, place.name.en, place.name.id,
         place.location.zh, place.location.en, place.location.id,
         place.description.zh, place.description.en, place.description.id,
         place.keywords ? Object.values(place.keywords).join(" ") : ""
-      ].join(" ").toLowerCase();
+      ];
+      if (place.menu && place.menu.items) place.menu.items.forEach(function(row){ terms.push(textFor(row.name),textFor(row.price)); });
+      if (place.academic && place.academic.programs) place.academic.programs.forEach(function(entry){ terms.push(textFor(entry.name),textFor(entry.courses),textFor(entry.careers)); });
+      const haystack = terms.join(" ").toLowerCase();
       return haystack.indexOf(searchQuery.toLowerCase()) >= 0;
     }
     function visiblePlaces() {
@@ -832,9 +1094,10 @@
         const button = document.createElement("button");
         button.type = "button";
         button.className = "place-row" + (activeId === place.id ? " selected" : "");
+        const bikeLine = place.kind === "mobility" ? '<span class="row-bike-live">' + escapeHtml(liveBikeText(place)) + '</span>' : "";
         button.innerHTML = '<span class="row-icon">' + escapeHtml(place.icon) + '</span><span class="row-text"><span class="row-name">' +
           escapeHtml(textFor(place.name)) + '</span><span class="row-location">' + escapeHtml(textFor(place.location)) +
-          '</span></span><span class="row-arrow" aria-hidden="true">›</span>';
+          bikeLine + '</span></span><span class="row-arrow" aria-hidden="true">›</span>';
         button.addEventListener("click", function(){ selectPlace(place.id, true); });
         node.appendChild(button);
       });
@@ -850,13 +1113,16 @@
         button.style.left = (place.x / 1200 * 100) + "%";
         button.style.top = (place.y / 760 * 100) + "%";
         button.setAttribute("aria-label", textFor(place.name));
-        button.title = textFor(place.name) + " · " + textFor(place.location);
+        button.title = textFor(place.name) + " · " + textFor(place.location) + (place.kind === "mobility" ? " · " + liveBikeText(place) : "");
         button.innerHTML = '<span aria-hidden="true">' + escapeHtml(place.icon) + '</span><span class="pin-label">' + escapeHtml(textFor(place.name)) + '</span>';
         button.addEventListener("click", function(){ selectPlace(place.id, true); });
         layer.appendChild(button);
       });
     }
     function openGoogleMaps(place) {
+      if (place.lat != null && place.lng != null) {
+        return "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(place.lat + "," + place.lng);
+      }
       const query = "National Taiwan University of Science and Technology " + place.name.en + " " + place.location.en;
       return "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(query);
     }
@@ -879,6 +1145,9 @@
         return '<a class="source-link" href="' + escapeHtml(source[1]) + '" target="_blank" rel="noopener">' + escapeHtml(sourceLabel(source)) + ' ↗</a>';
       }).join("");
       const hoursClass = place.hoursType === "missing" ? " fact full no-data" : " fact full";
+      const bikeFact = place.kind === "mobility" ? '<div class="fact full"><span class="fact-label">' + escapeHtml(tr("bikeAvailability")) + '</span><span class="fact-value bike-live' + (place.liveBikeData ? "" : " stale") + '" id="bikeLiveFact">' + escapeHtml(liveBikeText(place)) + '</span></div>' : "";
+      const menuHtml = renderMenuSection(place);
+      const academicHtml = renderAcademicSection(place);
       const content = document.getElementById("detailContent");
       content.innerHTML =
         '<div class="detail-image-wrap">' +
@@ -894,14 +1163,15 @@
           '<div class="detail-facts">' +
             '<div class="fact"><span class="fact-label">' + escapeHtml(tr("detailLocation")) + '</span><span class="fact-value">' + escapeHtml(textFor(place.location)) + '</span></div>' +
             '<div class="' + hoursClass.trim() + '"><span class="fact-label">' + escapeHtml(tr("detailHours")) + '</span><span class="fact-value">' + escapeHtml(hours) + '</span></div>' +
+            bikeFact +
           '</div>' +
+          menuHtml + academicHtml +
           '<div><span class="fact-label">' + escapeHtml(tr("detailSource")) + '</span><div class="source-list">' + sourceHtml + '</div></div>' +
           '<div class="detail-actions"><a class="route" href="' + escapeHtml(openGoogleMaps(place)) + '" target="_blank" rel="noopener">↗ ' + escapeHtml(tr("route")) + '</a><button type="button" id="detailCloseButton">' + escapeHtml(tr("close")) + '</button></div>' +
         '</div>';
       const closeBtn = document.getElementById("detailCloseButton");
       closeBtn.addEventListener("click", function(){ document.getElementById("detailDialog").close(); });
-      const detailImage = content.querySelector(".detail-image-wrap img");
-      if (detailImage) detailImage.addEventListener("error", function(){ this.classList.add("hidden"); });
+      content.querySelectorAll("img").forEach(function(image){ image.addEventListener("error", function(){ this.classList.add("hidden"); }); });
       if (openDialog && !document.getElementById("detailDialog").open) document.getElementById("detailDialog").showModal();
     }
     function selectPlace(id, openDialog) {
@@ -932,6 +1202,29 @@
       this.hidden = true;
       document.getElementById("logoFallback").hidden = false;
     });
+
+    async function refreshBikes() {
+      try {
+        const response = await fetch(SRC.youBikeFeed, {cache:"no-store"});
+        if (!response.ok) throw new Error("YouBike feed unavailable");
+        const stations = await response.json();
+        const byId = new Map(stations.map(function(station){ return [String(station.sno), station]; }));
+        places.filter(function(place){ return place.kind === "mobility"; }).forEach(function(place) {
+          const station = byId.get(String(place.stationUid));
+          if (!station) return;
+          place.liveBikeData = {
+            availableRent: Number(station.available_rent_bikes || 0),
+            availableReturn: Number(station.available_return_bikes || 0),
+            srcUpdateTime: station.srcUpdateTime || station.updateTime || ""
+          };
+        });
+        renderPlaces();
+        renderPins();
+        if (activeId && placeById[activeId] && placeById[activeId].kind === "mobility") showDetails(placeById[activeId], false);
+      } catch (error) {
+        // Static file viewers may block cross-origin requests; source links remain available.
+      }
+    }
 
     const geoBounds = { minLat: 25.0105, maxLat: 25.0170, minLon: 121.5378, maxLon: 121.5450 };
     document.getElementById("locateButton").addEventListener("click", function() {
@@ -969,6 +1262,8 @@
       }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
     });
     setLanguage("zh");
+    refreshBikes();
+    window.setInterval(refreshBikes, 60000);
   </script>
 </body>
 </html>
